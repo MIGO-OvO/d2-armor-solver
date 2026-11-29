@@ -5232,9 +5232,9 @@ function buildUpgradePlanFlow(analysis, plan) {
       </li>`;
     }).join('')}</ol>
     <p class="upgrade-plan-note">${l(
-      '每一步都要刷到一件新护甲：框架、第三属性和调整 +5 属性都必须对上（+5 属性是随护甲刷出来的，装上后不能改，只有 -5 来源可选）。',
-      '每一步都要刷到一件新防具：原型、第三數值和調校 +5 數值都必須對上（+5 數值是隨防具刷出來的，裝上後不能改，只有 -5 來源可選）。',
-      'Each step needs a newly farmed piece whose archetype, tertiary stat, and rolled +5 tuning stat all match — the +5 side comes with the armor, only the -5 source is yours to pick.',
+      '按框架、第三属性与固有 +5 刷取（-5 与模组可自由调整）',
+      '依原型、第三數值與固有 +5 取得（-5 與模組可自由調整）',
+      'Match archetype, tertiary stat, and rolled +5 tuning (-5 and mods are flexible).',
     )}</p>
   </section>`;
 }
@@ -5265,9 +5265,9 @@ function buildUpgradeAssignments(evaluation) {
       </div>`).join('')}
     </div>
     <p class="upgrade-empty">${l(
-      '调整的 +5 属性是护甲刷取时自带的，不能更改；表中只有 -5 来源和护甲模组是你可以自由分配的。',
-      '調校的 +5 數值是防具取得時自帶的，不能更改；表中只有 -5 來源和防具模組是你可以自由分配的。',
-      'The +5 side of a tuning mod is rolled onto the armor and cannot be changed; only the -5 source and the armor mods above are yours to assign.'
+      '固有 +5 随护甲固定，-5 与模组可自由调整',
+      '固有 +5 隨防具固定，-5 與模組可自由調整',
+      'Rolled +5 is fixed; -5 and armor mods are flexible.',
     )}</p>
   </details>`;
 }
@@ -6719,17 +6719,17 @@ function renderAcquisitionRow(row, position) {
         <div class="acquisition-template">${STATS.map(stat =>
           `<span class="acquisition-template-stat" style="color:${STAT_COLORS[stat]}">${icon(stat)}<span class="acquisition-template-label">${STAT_LABELS[stat]}</span><strong>${Number(row.baseStats[stat] || 0)}</strong></span>`).join("")}</div>
         <p class="acquisition-note">${l(
-          "这是该护甲需要满足的固有分布模板，用于确认刷取方向；实际掉落的六维必须与此一致。",
-          "這是該防具需滿足的固有分布模板，用於確認取得方向；實際掉落的六維必須與此一致。",
-          "The intrinsic distribution this drop has to match. The rolled six stats must agree with it.",
+          "掉落六维需与此模板一致",
+          "掉落六維需與此模板一致",
+          "Dropped base stats must match this template",
         )}</p>
       </details>`
     : "";
   const closestNotice = row.closestItem
     ? `<p class="acquisition-notice">${l(
-      "△ 已有相近护甲，但不满足该方案要求",
-      "△ 已有相近防具，但不符合本方案要求",
-      "△ A similar piece is owned but does not satisfy this plan",
+      "已有相近护甲（不完全匹配）",
+      "已有相近防具（不完全符合）",
+      "Similar armor owned (partial match)",
     )}</p>`
     : "";
   return `<li class="acquisition-row" data-slot="${escapeHtml(row.slot)}" data-assignment-index="${row.assignmentIndex}" data-exotic="${row.isExotic}">
@@ -6759,9 +6759,9 @@ function isPlanSearchIncomplete(entry) {
 function renderPlanSearchIncompleteNote(entry, { className = "loadout-note" } = {}) {
   if (!isPlanSearchIncomplete(entry)) return "";
   return `<p class="${className}">${l(
-    "库存适配搜索未完成；当前显示的是已找到的刷取方案，可能存在需要更少刷取件数的合法排列。",
-    "庫存適配搜尋未完成；目前顯示的是已找到的取得方案，可能存在需要更少取得件數的合法排列。",
-    "The inventory-matching search is incomplete; this farm list is the best found so far and a legal arrangement needing fewer farmed pieces may exist.",
+    "库存搜索未完成，可能存在更少待刷方案",
+    "庫存搜尋未完成，可能存在更少待取得方案",
+    "Search incomplete — fewer farmed pieces may exist",
   )}</p>`;
 }
 
@@ -7012,97 +7012,54 @@ function renderAdvancedDetails(entry, totals = null) {
 // The "installable" number is the instance state after the plan runs, so a
 // blocked replacement keeps the modifier that is already installed; the note
 // therefore says what is *in effect*, never "the mod was removed".
+// Render concise, human-readable status pills for blockers, missing socket
+// metadata, or unmasterworked pieces. Full numeric breakdowns remain in the
+// collapsed "Advanced" drawer.
 function renderExecutionNote(totalsModel) {
-  const { status, blocked, unverified, mathematicalVsInstallable, masterworkPending } = totalsModel;
-  if (!status && blocked.total === 0 && unverified.total === 0) return "";
-  const formatTotals = source => mathematicalVsInstallable
-    .map(stat => `${STAT_LABELS[stat]} ${Number(source[stat] || 0)}`).join(" / ");
-  const sentences = [];
-  if (mathematicalVsInstallable.length > 0) {
-    sentences.push(l(
-      `数学结果 ${formatTotals(totalsModel.mathematical)}；按当前证据实际生效 ${formatTotals(totalsModel.installable)}。`,
-      `數學結果 ${formatTotals(totalsModel.mathematical)}；依目前證據實際生效 ${formatTotals(totalsModel.installable)}。`,
-      `Mathematical ${formatTotals(totalsModel.mathematical)}; actually in effect under current evidence ${formatTotals(totalsModel.installable)}.`,
-    ));
-  }
-  // One entry per named family. A BLOCKED plan always lands in at least one of
-  // these, so the "why" area can never be empty.
+  const { status, blocked, unverified, masterworkPending } = totalsModel;
+  if (!status && blocked.total === 0 && unverified.total === 0 && !masterworkPending) return "";
+  const chips = [];
+  const blockerTitle = l(
+    "存在硬件或能量冲突，详见下方“高级信息”",
+    "存在硬體或能量衝突，詳見下方「進階資訊」",
+    "Hardware or energy conflict detected; see Advanced below.",
+  );
   const confirmed = [];
-  if (blocked.energy) confirmed.push(l(
-    `${blocked.energy} 个属性模组因能量不足无法安装（原有模组保持不动）`,
-    `${blocked.energy} 個數值模組因能量不足無法安裝（原有模組保持不動）`,
-    `${blocked.energy} stat mod(s) cannot be installed for lack of energy (the installed mod stays)`,
-  ));
-  if (blocked.socket) confirmed.push(l(
-    `${blocked.socket} 个模组因插槽不支持无法安装`,
-    `${blocked.socket} 個模組因插槽不支援無法安裝`,
-    `${blocked.socket} mod(s) cannot be installed because the socket does not support the role`,
-  ));
-  if (blocked.plug) confirmed.push(l(
-    `${blocked.plug} 个模组不可用（插槽不接受该模组）`,
-    `${blocked.plug} 個模組無法使用（插槽不接受該模組）`,
-    `${blocked.plug} mod(s) are unavailable for the socket`,
-  ));
-  if (blocked.tuning) confirmed.push(l(
-    `${blocked.tuning} 个调整模组与该护甲的固定调整属性不兼容`,
-    `${blocked.tuning} 個調校模組與該防具的固定調校數值不相容`,
-    `${blocked.tuning} tuning mod(s) are incompatible with the armor's fixed Tuning Stat`,
-  ));
-  if (blocked.instance) confirmed.push(l(
-    `${blocked.instance} 处实例或库存映射错误（该槽位没有可写入的实例）`,
-    `${blocked.instance} 處實例或庫存對應錯誤（該欄位沒有可寫入的實例）`,
-    `${blocked.instance} instance/inventory mapping error(s) — no writable instance in that slot`,
-  ));
-  if (blocked.consistency) confirmed.push(l(
-    `${blocked.consistency} 处数学投影一致性检查失败`,
-    `${blocked.consistency} 處數學投影一致性檢查失敗`,
-    `${blocked.consistency} mathematical projection consistency failure(s)`,
-  ));
-  // Defensive: a future reason this build does not know still gets a sentence.
-  if (confirmed.length === 0 && blocked.total > 0) confirmed.push(l(
-    `${blocked.total} 个写入被确认无法执行`,
-    `${blocked.total} 個寫入被確認無法執行`,
-    `${blocked.total} write(s) are confirmed impossible`,
-  ));
-  if (confirmed.length) sentences.push(l(
-    `已确认：${confirmed.join("，")}。`,
-    `已確認：${confirmed.join("，")}。`,
-    `Confirmed: ${confirmed.join("; ")}.`,
-  ));
-  const unknown = [];
-  if (unverified.socket) unknown.push(l(
-    `${unverified.socket} 件护甲的插槽信息缺失（DIM 导出不含完整插槽数据）`,
-    `${unverified.socket} 件防具的插槽資訊缺失（DIM 匯出不含完整插槽資料）`,
-    `${unverified.socket} piece(s) carry no socket metadata (the DIM export omits it)`,
-  ));
-  if (unverified.socketWrite) unknown.push(l(
-    `${unverified.socketWrite} 个模组的插槽可用性未知`,
-    `${unverified.socketWrite} 個模組的插槽可用性未知`,
-    `${unverified.socketWrite} mod(s) have unknown socket availability`,
-  ));
-  if (unverified.energy) unknown.push(l(
-    `${unverified.energy} 件护甲的能量数据缺失`,
-    `${unverified.energy} 件防具的能量資料缺失`,
-    `${unverified.energy} piece(s) have no energy metadata`,
-  ));
-  if (unverified.tuning) unknown.push(l(
-    `${unverified.tuning} 件护甲的调整能力未知`,
-    `${unverified.tuning} 件防具的調校能力未知`,
-    `${unverified.tuning} piece(s) have unknown tuning capability`,
-  ));
-  if (unknown.length) sentences.push(l(
-    `尚未验证：${unknown.join("，")}；执行能力尚未完全验证，数值按完整方案给出。`,
-    `尚未驗證：${unknown.join("，")}；執行能力尚未完全驗證，數值按完整方案給出。`,
-    `Unverified: ${unknown.join("; ")}. Execution capability is not fully verified; values are shown for the complete plan.`,
-  ));
-  if (masterworkPending) sentences.push(l(
-    "部分护甲尚未完成大师杰作，升级后的数值见下方。",
-    "部分防具尚未完成大師之作，升級後的數值見下方。",
-    "Some armor is not fully masterworked yet; the upgraded values are listed below.",
-  ));
-  if (sentences.length === 0) return "";
+  if (blocked.energy) confirmed.push(l(`能量不足 ×${blocked.energy}`, `能量不足 ×${blocked.energy}`, `Low energy ×${blocked.energy}`));
+  if (blocked.socket) confirmed.push(l(`插槽不支持 ×${blocked.socket}`, `插槽不支援 ×${blocked.socket}`, `Unsupported socket ×${blocked.socket}`));
+  if (blocked.plug) confirmed.push(l(`模组不可用 ×${blocked.plug}`, `模組無法使用 ×${blocked.plug}`, `Unavailable mod ×${blocked.plug}`));
+  if (blocked.tuning) confirmed.push(l(`调整不兼容 ×${blocked.tuning}`, `調校不相容 ×${blocked.tuning}`, `Tuning mismatch ×${blocked.tuning}`));
+  if (blocked.instance) confirmed.push(l(`实例异常 ×${blocked.instance}`, `實例異常 ×${blocked.instance}`, `Instance mismatch ×${blocked.instance}`));
+  if (blocked.consistency) confirmed.push(l(`校验异常 ×${blocked.consistency}`, `校驗異常 ×${blocked.consistency}`, `Consistency check ×${blocked.consistency}`));
+  if (confirmed.length === 0 && blocked.total > 0) {
+    confirmed.push(l(`${blocked.total} 项冲突`, `${blocked.total} 項衝突`, `${blocked.total} conflict(s)`));
+  }
+  for (const label of confirmed) {
+    chips.push(`<span class="projection-chip is-blocked" title="${escapeHtml(blockerTitle)}">${escapeHtml(label)}</span>`);
+  }
+  if (unverified.total > 0) {
+    const unverifiedLabel = importSource === "csv"
+      ? l("DIM 导入 · 尚未验证插槽与能量", "DIM 匯入 · 尚未驗證插槽與能量", "DIM import · Unverified sockets & energy")
+      : l("尚未验证插槽与能量", "尚未驗證插槽與能量", "Unverified sockets & energy");
+    const unverifiedTitle = l(
+      "DIM 导出不含完整插槽与能量数据，请在游戏内实装确认；详情见下方“高级信息”",
+      "DIM 匯出不含完整插槽與能量資料，請在遊戲內裝配確認；詳情見下方「進階資訊」",
+      "DIM CSV omits full socket/energy data; verify in-game. Details in Advanced.",
+    );
+    chips.push(`<span class="projection-chip is-unverified" title="${escapeHtml(unverifiedTitle)}">${escapeHtml(unverifiedLabel)}</span>`);
+  }
+  if (masterworkPending) {
+    const mwLabel = l("含未升满护甲（按大师杰作计算）", "含未升滿防具（依大師之作計算）", "Unmasterworked gear (shown at full MW)");
+    const mwTitle = l(
+      "部分护甲尚未完成大师杰作，升级后的六维见下方“高级信息”",
+      "部分防具尚未完成大師之作，升級後的六維見下方「進階資訊」",
+      "Some armor is not masterworked yet; projected totals are in Advanced.",
+    );
+    chips.push(`<span class="projection-chip is-unverified" title="${escapeHtml(mwTitle)}">${escapeHtml(mwLabel)}</span>`);
+  }
+  if (chips.length === 0) return "";
   const tone = confirmed.length ? "" : " is-unverified";
-  return `<p class="inventory-projection-note${tone}">${sentences.join("")}</p>`;
+  return `<div class="inventory-projection-note${tone}">${chips.join("")}</div>`;
 }
 
 function renderSelectedLoadout(entry, index) {
@@ -7124,19 +7081,19 @@ function renderSelectedLoadout(entry, index) {
       `已有 ${entry.ownedCount}/5 · 待取得 ${entry.farmCount}`,
       `${entry.ownedCount}/5 owned · ${entry.farmCount} to farm`,
     )
-    : l("五件已有齐全", "五件已有齊全", "All five owned");
+    : l("已有 5/5", "已有 5/5", "5/5 owned");
   const state = getEntryStateBadge(entry);
   const headline = feasible
     ? (entry.exact
-      ? l("精确解 · 已验证", "精確解 · 已驗證", "Exact solution · verified")
-      : l("满足规则 · 已验证", "滿足規則 · 已驗證", "Rules satisfied · verified"))
+      ? l("精确匹配", "精確符合", "Exact match")
+      : l("达标方案", "達標方案", "Qualifying loadout"))
     : state.label || searchProofLabel(entry.witness, entry.search);
   const canExport = entry.farmCount === 0 && entry.feasible === true;
   const searchingNote = entry.search?.running === true
     ? `<p class="loadout-note">${l(
-      "已找到验证方案，仍在继续搜索更优候选。",
-      "已找到驗證方案，仍在繼續搜尋更佳候選。",
-      "A verified loadout was found; the search is still looking for better candidates.",
+      "继续寻优中…",
+      "繼續尋優中…",
+      "Searching better…",
     )}</p>`
     : "";
   const searchIncompleteNote = renderPlanSearchIncompleteNote(entry);
@@ -7147,7 +7104,7 @@ function renderSelectedLoadout(entry, index) {
           <h3 class="loadout-status ${feasible ? "is-met" : "is-short"}" data-proof-label="${escapeHtml(searchProofLabel(entry.witness, entry.search))}">${escapeHtml(headline)}</h3>
           <span class="inventory-result-detail-label">${l(`方案 #${String(index + 1).padStart(2, "0")}`, `方案 #${String(index + 1).padStart(2, "0")}`, `Loadout #${String(index + 1).padStart(2, "0")}`)}</span>
         </div>
-        <p class="loadout-subline">${l(`目标达标 ${metCount}/6`, `目標達標 ${metCount}/6`, `${metCount} of 6 targets met`)} · ${ownership}</p>
+        <p class="loadout-subline"><span class="loadout-metric">${l(`${metCount}/6 达标`, `${metCount}/6 達標`, `${metCount}/6 met`)}</span><span class="loadout-metric">${ownership}</span></p>
         ${searchingNote}
         ${searchIncompleteNote}
         ${projectionNote}

@@ -7813,6 +7813,65 @@ input,
   justify-content: center;
 }
 
+/* Bauhaus V3 Result Summary Badges & Compact Inventory Strip */
+.loadout-subline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0 0;
+}
+
+.loadout-metric {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  background: var(--control);
+  color: var(--text-soft);
+  font-size: .8125rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.inventory-projection-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  max-width: none;
+  margin: 6px 0 0;
+}
+
+.projection-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-dim);
+  font-size: .8125rem;
+  line-height: 1.35;
+}
+
+.projection-chip.is-blocked {
+  border-color: color-mix(in oklab, var(--warning) 55%, var(--border));
+  background: color-mix(in oklab, var(--warning) 10%, var(--surface));
+  color: var(--warning);
+  font-weight: 700;
+}
+
+.inventory-strip {
+  padding: 8px 16px;
+  gap: 6px;
+}
+
+.manual-owned-editor summary {
+  min-height: 2rem;
+  padding: 4px 10px;
+  font-size: .8125rem;
+}
+
 /* ===== Responsive Breakpoints ===== */
 @media (max-width: 1180px) {
   .advanced-constraints-body.bh-constraints-grid {

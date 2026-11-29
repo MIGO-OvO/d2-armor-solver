@@ -5,12 +5,15 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { clickSolver, mountSolver } from "./solver-bridge";
 
-const FALLBACK_VERSION = "3.1.6";
+const FALLBACK_VERSION = "3.1.7";
 
 const translations = {
   "zh-chs": {
     title: "配装工作台",
     offline: "离线桌面版",
+    navSectionMode: "模式",
+    navSectionWorkspace: "工作区",
+    navSectionTools: "工具",
     solve: "从零求解",
     upgrade: "优化现有配装",
     help: "使用说明",
@@ -19,11 +22,15 @@ const translations = {
     parameters: "配装参数",
     results: "查看结果",
     privacy: "数据仅保存在本机",
+    freeBadge: "开源免费",
+    authorPrefix: "优化版",
+    bilibili: "B站",
+    feedbackGroup: "反馈群 1104108070",
+    originalAuthor: "原版作者",
     shortcut: "Ctrl + Enter 开始求解",
     loading: "正在加载本地求解器…",
     error: "加载失败，请重启应用。",
     linkError: "无法打开链接，请检查默认浏览器设置。",
-    free: "完全免费 · 谨防付费转售",
     checkUpdate: "检查更新",
     checkingUpdate: "正在检查更新…",
     upToDate: "已是最新",
@@ -40,6 +47,9 @@ const translations = {
   "zh-cht": {
     title: "配裝工作台",
     offline: "離線桌面版",
+    navSectionMode: "模式",
+    navSectionWorkspace: "工作區",
+    navSectionTools: "工具",
     solve: "從零求解",
     upgrade: "最佳化現有配裝",
     help: "使用說明",
@@ -48,11 +58,15 @@ const translations = {
     parameters: "配裝參數",
     results: "查看結果",
     privacy: "資料僅儲存在本機",
+    freeBadge: "開源免費",
+    authorPrefix: "優化版",
+    bilibili: "Bilibili",
+    feedbackGroup: "回饋群 1104108070",
+    originalAuthor: "原版作者",
     shortcut: "Ctrl + Enter 開始求解",
     loading: "正在載入本機求解器…",
     error: "載入失敗，請重新啟動應用程式。",
     linkError: "無法開啟連結，請檢查預設瀏覽器設定。",
-    free: "完全免費 · 謹防付費轉售",
     checkUpdate: "檢查更新",
     checkingUpdate: "正在檢查更新…",
     upToDate: "已是最新",
@@ -69,6 +83,9 @@ const translations = {
   en: {
     title: "Loadout workbench",
     offline: "Offline desktop",
+    navSectionMode: "Mode",
+    navSectionWorkspace: "Workspace",
+    navSectionTools: "Tools",
     solve: "Build from scratch",
     upgrade: "Optimize loadout",
     help: "Help",
@@ -76,12 +93,16 @@ const translations = {
     import: "Import DIM CSV",
     parameters: "Parameters",
     results: "View results",
-    privacy: "Data stays on this device",
+    privacy: "Local only",
+    freeBadge: "Free & Open",
+    authorPrefix: "By",
+    bilibili: "Bilibili",
+    feedbackGroup: "QQ 1104108070",
+    originalAuthor: "Original",
     shortcut: "Ctrl + Enter to search",
     loading: "Loading local solver…",
     error: "Could not load the solver. Restart the app.",
     linkError: "Could not open the link. Check your default browser settings.",
-    free: "Always free · Never pay a reseller",
     checkUpdate: "Check updates",
     checkingUpdate: "Checking updates…",
     upToDate: "Up to date",
@@ -325,7 +346,6 @@ export function DesktopApp() {
         >
           <span className="desktop-mark" aria-hidden="true">T5</span>
           <strong className="desktop-title-text">{t.title}</strong>
-          <span className="desktop-version-tag">v{appVersion}</span>
           <span className="desktop-offline">{t.offline}</span>
         </div>
 
@@ -455,7 +475,7 @@ export function DesktopApp() {
 
       <div className="desktop-body">
         <nav className="desktop-nav" aria-label={t.title}>
-          <span className="desktop-nav-caption">DESTINY 2 / ARMOR 3.0</span>
+          <span className="desktop-nav-group-label">{t.navSectionMode}</span>
           <button disabled={!ready} aria-pressed={mode === "solve"} onClick={() => clickSolver("modeSolveButton")}>
             <NavIcon path="M13.5 2.5 5 13h5l-1 8.5L18 11h-5.5Z" />
             <span>{t.solve}</span>
@@ -465,19 +485,7 @@ export function DesktopApp() {
             <span>{t.upgrade}</span>
           </button>
           <div className="desktop-nav-divider" />
-          <button disabled={!ready} onClick={() => clickSolver("userGuideLink")}>
-            <NavIcon path="M12 10.5v6M12 7.5h.01" secondaryPath="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z" />
-            <span>{t.help}</span>
-          </button>
-          <button disabled={!ready} onClick={() => clickSolver("openSavedBuilds")}>
-            <NavIcon path="M3 6.5h6.5l1.8 2.3H21V20H3Z" />
-            <span>{t.saved}</span>
-          </button>
-          <div className="desktop-nav-divider" />
-          <button disabled={!ready} onClick={() => clickSolver("dimCsvFile")}>
-            <NavIcon path="M12 15V4M7.5 8.5 12 4l4.5 4.5" secondaryPath="M4 15v5h16v-5" />
-            <span>{t.import}</span>
-          </button>
+          <span className="desktop-nav-group-label">{t.navSectionWorkspace}</span>
           <button disabled={!ready} onClick={() => jump(".desktop-inputs")}>
             <NavIcon path="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z" secondaryPath="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z" />
             <span>{t.parameters}</span>
@@ -486,8 +494,21 @@ export function DesktopApp() {
             <NavIcon path="M4 19h16M6 15V9M12 15V5M18 15v-3" />
             <span>{t.results}</span>
           </button>
+          <button disabled={!ready} onClick={() => clickSolver("dimCsvFile")}>
+            <NavIcon path="M12 15V4M7.5 8.5 12 4l4.5 4.5" secondaryPath="M4 15v5h16v-5" />
+            <span>{t.import}</span>
+          </button>
+          <button disabled={!ready} onClick={() => clickSolver("openSavedBuilds")}>
+            <NavIcon path="M3 6.5h6.5l1.8 2.3H21V20H3Z" />
+            <span>{t.saved}</span>
+          </button>
+          <div className="desktop-nav-divider" />
+          <span className="desktop-nav-group-label">{t.navSectionTools}</span>
+          <button disabled={!ready} onClick={() => clickSolver("userGuideLink")}>
+            <NavIcon path="M12 10.5v6M12 7.5h.01" secondaryPath="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z" />
+            <span>{t.help}</span>
+          </button>
           <div ref={languageHost} className="desktop-language" />
-          <small className="desktop-free">{t.free}</small>
         </nav>
 
         <div className="desktop-workspace">
@@ -502,8 +523,27 @@ export function DesktopApp() {
       </div>
 
       <footer className="desktop-status">
-        <span>{t.privacy} · v{appVersion}</span>
-        <span>{t.shortcut}</span>
+        <div className="desktop-status-left">
+          <span className="desktop-status-ver">v{appVersion}</span>
+          <span className="desktop-status-dot" aria-hidden="true">·</span>
+          <span>{t.privacy}</span>
+          <span className="desktop-status-hide-sm desktop-status-dot" aria-hidden="true">·</span>
+          <span className="desktop-status-hide-sm">{t.freeBadge}</span>
+        </div>
+        <div className="desktop-status-credits">
+          <span>{t.authorPrefix} <strong>MIGO-OvO</strong></span>
+          <span className="desktop-status-dot" aria-hidden="true">·</span>
+          <a href="https://github.com/MIGO-OvO/d2-armor-solver" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span className="desktop-status-dot" aria-hidden="true">·</span>
+          <a href="https://space.bilibili.com/23930138?spm_id_from=333.1007.0.0" target="_blank" rel="noopener noreferrer">{t.bilibili}</a>
+          <span className="desktop-status-hide-md desktop-status-dot" aria-hidden="true">·</span>
+          <span className="desktop-status-hide-md">{t.feedbackGroup}</span>
+          <span className="desktop-status-hide-md desktop-status-sep" aria-hidden="true">|</span>
+          <a className="desktop-status-hide-md" href="https://space.bilibili.com/57597346" target="_blank" rel="noopener noreferrer">{t.originalAuthor}</a>
+        </div>
+        <div className="desktop-status-right">
+          <span>{t.shortcut}</span>
+        </div>
       </footer>
     </div>
   );

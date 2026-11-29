@@ -1,6 +1,6 @@
 :root {
   color-scheme: dark;
-  --desktop-sidebar: 224px;
+  --desktop-sidebar: 212px;
 }
 
 html, body, #root { height: 100%; }
@@ -12,7 +12,7 @@ body {
 .desktop-app {
   height: 100dvh;
   display: grid;
-  grid-template-rows: 44px minmax(0, 1fr) 32px;
+  grid-template-rows: 40px minmax(0, 1fr) 30px;
   background: #0c0d10;
   color: #f4f2ec;
   border: 1px solid #262933;
@@ -224,20 +224,25 @@ body {
 .desktop-nav {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 18px 12px 14px;
+  gap: 3px;
+  padding: 12px 10px;
   border-right: 1px solid #262933;
   background: #111215;
   overflow: auto;
 }
 
-.desktop-nav-caption {
-  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
-  font-size: .875rem;
-  letter-spacing: .01em;
+.desktop-nav-group-label {
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  color: #7a7d8a;
+  padding: 10px 10px 4px;
+  text-transform: uppercase;
   white-space: nowrap;
-  color: #a7a8b3;
-  margin: 0 6px 12px;
+}
+
+.desktop-nav-group-label:first-child {
+  padding-top: 2px;
 }
 
 .desktop-nav button {
@@ -245,9 +250,9 @@ body {
   align-items: center;
   gap: 10px;
   text-align: left;
-  padding: 10px 12px;
-  min-height: 44px;
-  font-size: .9375rem;
+  padding: 8px 10px;
+  min-height: 38px;
+  font-size: .875rem;
   font-weight: 700;
   border: 0;
   border-left: 3px solid transparent;
@@ -347,12 +352,13 @@ body {
 .desktop-content { display: block; }
 .desktop-inputs, .desktop-output { min-width: 0; overflow: visible; }
 
-/* Desktop-only: remove duplicate web heading, notice bar, mode tabs & float jump.
-   Keep #pageTitle in DOM for accessible main landmark name. */
+/* Desktop-only: remove duplicate web heading, notice bar, mode tabs, float jump & web footer.
+   Keep #pageTitle in DOM for accessible main landmark name; desktop-status hosts version & credits. */
 .desktop-solver .header,
 .desktop-solver .notice--free,
 .desktop-solver .solver-mode-switch,
-.desktop-solver #floatJump {
+.desktop-solver #floatJump,
+.desktop-solver .footer {
   display: none !important;
 }
 
@@ -385,15 +391,10 @@ body {
   grid-template-columns: repeat(6, minmax(0, 1fr));
 }
 
-/* Keep sticky plan-browser bounded inside desktop scrollport (44px titlebar + 32px statusbar) */
+/* Keep sticky plan-browser bounded inside desktop scrollport (40px titlebar + 30px statusbar) */
 .desktop-solver .plan-browser {
   --plan-list-cap: min(calc(100vh - var(--cmd-bar-offset) - 340px), 520px);
   --plan-list-cap: min(calc(100dvh - var(--cmd-bar-offset) - 340px), 520px);
-}
-
-.desktop-solver .footer {
-  margin-top: 0;
-  font-size: .875rem;
 }
 
 .desktop-startup, .desktop-error {
@@ -411,12 +412,58 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 16px;
-  padding: 0 16px;
+  gap: 12px;
+  padding: 0 12px;
   background: #111215;
   border-top: 1px solid #262933;
   color: #a7a8b3;
-  font-size: .875rem;
+  font-size: .8125rem;
+  white-space: nowrap;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.desktop-status-left,
+.desktop-status-credits,
+.desktop-status-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.desktop-status-ver {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-weight: 700;
+  color: #f4b53d;
+}
+
+.desktop-status-credits strong {
+  color: #d2d0c9;
+  font-weight: 700;
+}
+
+.desktop-status-credits a {
+  color: #a7a8b3;
+  text-decoration: none;
+}
+
+.desktop-status-credits a:hover {
+  color: #f4b53d;
+  text-decoration: underline;
+}
+
+.desktop-status-dot,
+.desktop-status-sep {
+  color: #4f5463;
+}
+
+@media (max-width: 1180px) {
+  .desktop-status-hide-md { display: none; }
+}
+
+@media (max-width: 860px) {
+  .desktop-status-hide-sm { display: none; }
 }
 
 @media (max-width: 1239px) {
@@ -485,7 +532,7 @@ body {
     border-right: 0;
     border-bottom: 1px solid #262933;
   }
-  .desktop-nav-caption, .desktop-nav-divider, .desktop-free { display: none; }
+  .desktop-nav-group-label, .desktop-nav-divider, .desktop-status-credits { display: none; }
   .desktop-language { margin: 0 8px; padding: 0; }
   .desktop-language .language-switcher { flex-direction: row; align-items: center; }
   .desktop-workspace { overflow: visible; }
