@@ -6509,10 +6509,14 @@ body.has-overlay { overflow: hidden; }
 }
 
 /* ============================================================
-   Bauhaus V3 Architectural Sheet (v3.1.4)
-   Zero-radius geometry, calm tonal surfaces (#16181e / #1a1d25),
-   >= 14px readability floor, inline SVG precision icons,
-   and structured 3x2 target matrix + dual-column result workspace.
+   Bauhaus V3 Architectural Sheet (v3.1.5)
+   True structural rebuild matching concept-bauhaus.html:
+   - Single-row Bauhaus topbar + full-bleed pledge & mode bar
+   - Band 1: Full-bleed flat 3-column constraints grid (Class | Exotic | Set)
+   - Band 2: Fragments strip + proportional Area Strip + 3x2 Target Matrix + horizontal Mods stepper bar
+   - Band 3: Two-zone Bauhaus Solve Command Bar (Status + Depth | Amber Action Bay)
+   - Band 4: Full-bleed dual-column Result Workspace
+   Zero radius (1px on #compCard for smoke contract), >= 14px readability floor.
    ============================================================ */
 :root {
   color-scheme: dark;
@@ -6560,14 +6564,17 @@ html, body {
 }
 
 body:not(:has(.desktop-app)) .container {
+  width: 100%;
   max-width: 1520px;
-  padding: 20px 28px 56px;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 0 0 40px;
   background: var(--sheet);
   border-left: 1px solid var(--border);
   border-right: 1px solid var(--border);
 }
 
-/* Sharp zero-radius architectural geometry */
+/* Zero-radius architectural sheet geometry */
 .card,
 .inventory-import-card,
 .upgrade-import-panel,
@@ -6589,6 +6596,7 @@ body:not(:has(.desktop-app)) .container {
 .target-value-row,
 .target-step-btn,
 .stat-mode-control,
+.fragment-stat-control,
 .fragment-stepper,
 .fragment-stepper .icon-btn,
 .exotic-settings,
@@ -6598,6 +6606,7 @@ body:not(:has(.desktop-app)) .container {
 .input-group select,
 select,
 input,
+.conditions-drawer,
 .inventory-strip,
 .inventory-results-workspace,
 .plan-browser,
@@ -6627,78 +6636,170 @@ input,
 .bungie-loadout-card,
 .minimum-details,
 .area-strip,
-.budget-balance {
+.budget-balance,
+.bh-class-btn,
+.bh-mod-stepper .ctrl {
   border-radius: 0 !important;
   box-shadow: none;
 }
 
-/* Header & Free Notice */
-.header {
-  padding: 6px 0 22px;
+/* ===== Header: Single-Row Bauhaus Topbar ===== */
+.header.bh-header {
+  padding: 0;
+  margin: 0;
+  text-align: left;
   border-bottom: 1px solid var(--border);
+  background: var(--sheet);
 }
 
-.header h1 {
-  font-size: 2rem;
+.bh-top-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 18px;
+  padding: 14px 24px;
+}
+
+.bh-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.bh-mark {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 1rem;
+  font-weight: 900;
+}
+
+.bh-brand-copy {
+  min-width: 0;
+}
+
+.header.bh-header h1 {
+  margin: 0;
+  max-width: none;
+  font-size: 1.25rem;
   font-weight: 850;
-  letter-spacing: -0.02em;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
   color: var(--text);
 }
 
-.header .subtitle {
-  margin-top: 8px;
-  font-size: .9375rem;
+.header.bh-header .subtitle {
+  margin: 2px 0 0;
+  max-width: none;
+  font-size: .875rem;
+  line-height: 1.4;
   color: var(--text-dim);
 }
 
+.header-tools {
+  position: static !important;
+  inset: auto !important;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 10px;
+  margin: 0 !important;
+}
+
+.header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
 .header-action,
-.page-title-friend,
-.language-switcher {
+.page-title-friend {
+  min-height: 2.35rem;
+  padding: 6px 12px;
   border: 1px solid var(--border);
-  background: var(--control);
+  background: transparent;
   color: var(--text-soft);
   font-size: .875rem;
   font-weight: 650;
-  min-height: 2.35rem;
 }
 
 .header-action:hover,
 .page-title-friend:hover {
   border-color: var(--border-strong);
-  background: var(--control-hover);
+  background: var(--control);
   color: var(--text);
 }
 
 .header-action-count {
+  padding: 1px 6px;
   background: var(--accent);
   color: var(--accent-ink);
-  font-weight: 800;
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: .875rem;
+  font-weight: 850;
+}
+
+.header-tools .language-switcher {
+  position: static !important;
+  inset: auto !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 2.35rem;
+  padding: 3px 10px;
+  margin: 0;
+  border: 1px solid var(--border);
+  background: var(--control);
+  color: var(--text-dim);
   font-size: .875rem;
 }
 
-.notice.notice--free {
-  margin-top: 14px;
-  margin-bottom: 14px;
-  padding: 7px 16px;
-  line-height: 1.45;
-  border: 1px solid var(--border);
+.header-tools .language-switcher select {
+  border: 0;
+  background: transparent;
+  padding: 2px 4px;
+  font-size: .875rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.header-bungie-auth {
+  margin: 0;
+}
+
+/* ===== Pledge Strip & Full-Bleed Mode Bar ===== */
+.notice.notice--free.bh-pledge-strip {
+  margin: 0;
+  padding: 7px 24px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
   background: var(--surface);
   font-size: .875rem;
+  line-height: 1.4;
 }
 
-/* Primary Mode Tabs */
-.solver-mode-switch {
+.solver-mode-switch.bh-mode-bar {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0;
   padding: 0;
-  margin-bottom: 16px;
-  border: 1px solid var(--border);
+  margin: 0;
+  border: 0;
+  border-bottom: 1px solid var(--border);
   background: var(--sheet);
 }
 
-.solver-mode-switch button {
-  min-height: 3.1rem;
+.solver-mode-switch.bh-mode-bar button {
+  min-height: 3.25rem;
   border: 0;
   border-right: 1px solid var(--border);
   background: transparent;
@@ -6707,21 +6808,71 @@ input,
   font-weight: 800;
 }
 
-.solver-mode-switch button:last-child { border-right: 0; }
-.solver-mode-switch button:hover:not([aria-pressed="true"]) { background: var(--surface); color: var(--text); }
-.solver-mode-switch button[aria-pressed="true"] {
+.solver-mode-switch.bh-mode-bar button:last-child { border-right: 0; }
+.solver-mode-switch.bh-mode-bar button:hover:not([aria-pressed="true"]) {
+  background: var(--surface);
+  color: var(--text);
+}
+.solver-mode-switch.bh-mode-bar button[aria-pressed="true"] {
   background: var(--accent);
   color: var(--accent-ink);
 }
 
-/* Calm surface buttons & inputs */
+/* ===== Shared Section Header & Calm Controls ===== */
+.bh-band {
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--border) !important;
+  background: var(--sheet) !important;
+}
+
+.bh-band-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 18px;
+  padding: 16px 24px !important;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.bh-band-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 14px;
+}
+
+.bh-band-title h2 {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 850;
+  color: var(--text);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.bh-band-sub {
+  font-size: .875rem;
+  color: var(--text-dim);
+}
+
+.bh-band-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
 .btn,
 .fragment-stepper .icon-btn,
 #plus3CountRow .icon-btn {
   border: 1px solid var(--border);
   background: var(--control);
   color: var(--text-soft);
-  font-size: .9375rem;
+  font-size: .875rem;
   font-weight: 700;
 }
 
@@ -6746,69 +6897,51 @@ input,
   color: var(--accent-ink);
 }
 
-.input-group label,
-.armor-filter-toolbar,
-.armor-filter-count,
-.upgrade-import-state,
-.upgrade-target-hint,
-.target-mode-hint,
-.budget-info,
-.cmd-meta,
-.cmd-bar-depth,
-.cmd-bar-help {
-  font-size: .875rem;
-}
-
-.input-group input,
-.input-group select,
-.language-switcher select,
-.cmd-bar-depth select,
-.plan-sort select,
-.constraint-panel select,
-.armor-filter-toolbar select {
-  border: 1px solid var(--border);
-  background: var(--control);
-  color: var(--text);
-  font-size: .9375rem;
-}
-
-/* Cards & Primary Sections */
-.card,
+/* ===== Band 1: Owned Armor & Flat 3-Column Constraints Grid ===== */
 .upgrade-import-panel {
-  border: 1px solid var(--border);
-  background: var(--surface);
+  border: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: var(--sheet) !important;
+  display: block;
 }
 
-.card--fragments { background: var(--sheet); }
-.card--targets { background: var(--sheet); }
-
-.card > h2,
-.armor-source-title h2 {
-  font-size: 1.125rem;
-  font-weight: 800;
-  color: var(--text);
-  letter-spacing: 0.01em;
+.upgrade-import-body.bh-inventory-options {
+  margin: 0 !important;
+  padding: 14px 24px !important;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
 }
 
-/* Prominent Advanced Constraints Disclosure */
-.advanced-constraints {
-  margin-top: 12px;
-  border: 1px solid var(--border);
-  border-left: 3px solid var(--accent);
-  background: var(--control);
-}
-
-.advanced-constraints > summary {
-  padding: 12px 14px;
-  font-size: .9375rem;
-  color: var(--text-soft);
+.armor-filter-toolbar {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+  border-top: 0 !important;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px 10px;
+  gap: 10px 18px;
 }
 
-.advanced-constraints > summary > .icon {
-  color: var(--accent);
-  flex: 0 0 auto;
+.advanced-constraints.bh-constraints-disclosure {
+  margin: 0;
+  border: 0;
+  background: var(--sheet);
+}
+
+.advanced-constraints.bh-constraints-disclosure > summary.bh-constraints-summary {
+  padding: 10px 24px;
+  background: var(--sheet);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 8px 12px;
+  font-size: .875rem;
+  color: var(--text-soft);
+}
+
+.advanced-constraints.bh-constraints-disclosure:not([open]) > summary.bh-constraints-summary {
+  border-bottom: 0;
 }
 
 .advanced-constraints-title {
@@ -6819,33 +6952,220 @@ input,
 
 .advanced-constraints-value {
   font-size: .875rem;
-  color: var(--text-dim);
+  color: var(--accent);
 }
 
-.advanced-constraints-body {
-  padding: 12px 14px 16px;
-  border-top: 1px solid var(--border);
+.advanced-constraints-body.bh-constraints-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  padding: 0;
   background: var(--sheet);
 }
 
-/* Fragment Strip */
-.card--fragments .input-grid {
+.bh-constraint-cell {
+  padding: 20px 24px !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-right: 1px solid var(--border) !important;
+  background: transparent !important;
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  min-width: 0;
+}
+
+.bh-constraint-cell:last-child {
+  border-right: 0 !important;
+}
+
+.bh-constraint-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bh-constraint-cell .constraint-panel-title {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.bh-constraint-badge {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: .875rem;
+  color: var(--accent);
+  font-weight: 700;
+  text-align: right;
+}
+
+.bh-class-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.bh-class-btn {
+  min-height: 2.6rem;
+  padding: 0 8px;
+  border: 0;
+  background: var(--control);
+  color: var(--text-soft);
+  font-size: .9375rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.bh-class-btn:hover { background: var(--control-hover); color: var(--text); }
+.bh-class-btn.is-active { background: var(--accent); color: var(--accent-ink); font-weight: 850; }
+
+.bh-field-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.bh-field {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.bh-field > span,
+.bh-field > label {
+  font-size: .875rem;
+  color: var(--text-dim);
+  font-weight: 600;
+}
+
+.bh-constraint-cell select,
+.bh-constraint-cell input[type="number"],
+.bh-constraint-cell input[type="text"] {
+  width: 100%;
+  max-width: 320px;
+  min-height: 2.65rem;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  background: var(--control);
+  color: var(--text);
+  font-size: .9375rem;
+  text-align: left;
+}
+
+.exotic-settings {
+  margin: 0 !important;
+  padding: 12px 0 0 !important;
+  border: 0 !important;
+  border-top: 1px solid var(--border) !important;
+  background: transparent !important;
+}
+
+.exotic-mode-toggle {
+  font-size: .9375rem;
+  font-weight: 700;
+}
+
+.bh-exotic-inline {
+  margin-top: 10px;
+  display: grid;
+  gap: 10px;
+}
+
+.exotic-mode-desc,
+.exotic-mode-detail {
+  margin: 0 !important;
+  font-size: .875rem !important;
+  color: var(--text-dim);
+}
+
+.exotic-settings-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  margin-top: 6px;
+}
+
+/* Set cell inner adjustments */
+.upgrade-set-effects .set-requirement-head {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.upgrade-set-effects label {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.upgrade-set-effects label > span {
+  font-size: .875rem;
+  color: var(--text-dim);
+  font-weight: 600;
+}
+
+.set-requirement-summary,
+.set-effects-toggle > summary,
+.inventory-solve-option-hint {
+  font-size: .875rem;
+}
+
+/* Upgrade Mode Band inner spacing */
+.upgrade-build-card .upgrade-current-section,
+.upgrade-build-card .upgrade-options {
+  padding: 18px 24px;
+}
+
+.upgrade-build-card .upgrade-options {
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  margin: 0;
+}
+
+/* ===== Band 2: Fragments + Area Strip + 3x2 Target Matrix + Mods Bar ===== */
+.workspace-grid {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.bh-frag-strip {
+  padding: 20px 24px !important;
+}
+
+.bh-frag-strip-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-bottom: 14px;
+}
+
+.card--fragments .input-grid.bh-frag-grid {
+  display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 10px;
 }
 
 .fragment-stat-control {
-  padding: 12px 10px;
+  padding: 12px 12px;
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 0;
+  gap: 10px;
 }
 
 .fragment-stepper {
   width: 100%;
+  grid-template-columns: 2.35rem minmax(0, 1fr) 2.35rem;
   background: var(--bg);
 }
 
 .fragment-stepper .icon-btn {
+  min-height: 2.35rem;
   border: 0;
   background: var(--control);
 }
@@ -6853,15 +7173,64 @@ input,
 .fragment-value {
   font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
   font-size: 1.0625rem;
-  font-weight: 800;
+  font-weight: 850;
 }
 
-/* Area Budget Strip */
+/* Budget + Area Strip */
+.bh-budget-strip {
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border);
+  display: grid;
+  gap: 10px;
+}
+
+.bh-budget-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px 20px;
+}
+
+.bh-targets-title {
+  margin: 0 !important;
+  font-size: 1.125rem !important;
+  font-weight: 850 !important;
+  color: var(--text) !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+}
+
+.budget-info {
+  font-size: .9375rem;
+  color: var(--text-soft);
+}
+
+.budget-info strong {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 1.125rem;
+  color: #fff;
+}
+
+.upgrade-target-hint,
+.target-mode-hint {
+  margin: 0;
+  font-size: .875rem;
+  color: var(--text-dim);
+}
+
+.bh-budget-bar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
 .area-strip {
+  flex: 1 1 320px;
   display: flex;
   width: 100%;
-  height: 1.375rem;
-  margin-bottom: 14px;
+  height: 1.85rem;
   background: var(--bg);
   border: 1px solid var(--border);
   overflow: hidden;
@@ -6874,7 +7243,7 @@ input,
   color: #111215;
   font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
   font-size: .875rem;
-  font-weight: 850;
+  font-weight: 900;
   overflow: hidden;
 }
 
@@ -6887,29 +7256,40 @@ input,
   border-color: var(--health);
 }
 
-/* Responsive 6-column wide target matrix (single row >=1200px) -> 3x2 -> 2x3 */
-#targetGrid {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 10px;
+/* 3x2 Bauhaus Target Matrix */
+#targetGrid.target-matrix {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 0 !important;
+  border-bottom: 1px solid var(--border);
 }
 
 .target-stat-group {
-  padding: 14px 12px;
-  border: 1px solid var(--border);
-  background: var(--surface);
+  padding: 20px 24px !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-right: 1px solid var(--border) !important;
+  border-bottom: 1px solid var(--border) !important;
+  background: transparent !important;
   display: grid;
-  gap: 10px;
+  gap: 12px;
   align-content: start;
 }
 
+.target-stat-group:nth-child(3n) {
+  border-right: 0 !important;
+}
+
+.target-stat-group:nth-child(n + 4) {
+  border-bottom: 0 !important;
+}
+
 .target-stat-group:hover {
-  border-color: var(--border-strong);
-  background: var(--surface);
+  background: rgba(255, 255, 255, 0.015) !important;
 }
 
 .target-stat-group:focus-within {
-  border-color: var(--accent);
-  background: var(--surface);
+  background: rgba(244, 181, 61, 0.03) !important;
 }
 
 .target-stat-group > .stat-label {
@@ -6917,19 +7297,18 @@ input,
 }
 
 .target-stat-name {
-  font-size: 1rem;
-  font-weight: 800;
+  font-size: 1.0625rem;
+  font-weight: 850;
 }
 
 .target-value-row {
   display: grid;
-  grid-template-columns: 2.15rem minmax(0, 1fr) 2.15rem;
+  grid-template-columns: 3rem minmax(0, 1fr) 3rem;
   background: var(--bg);
-  border: 1px solid var(--border);
 }
 
 .target-step-btn {
-  min-height: 2.85rem;
+  min-height: 3rem;
   min-width: 0;
   padding: 0;
   border: 0;
@@ -6957,22 +7336,22 @@ input,
   flex: 1 1 0;
   min-width: 0;
   width: 100%;
-  min-height: 2.85rem;
-  padding: 0 4px;
+  min-height: 3rem;
+  padding: 0 6px;
   border: 0 !important;
   background: transparent;
   color: #fff;
   text-align: center;
   font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
-  font-size: 1.375rem;
-  font-weight: 850;
+  font-size: 1.625rem;
+  font-weight: 900;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
 }
 
 .target-value-row.is-range .target-value-inputs input[type="number"] {
-  font-size: 1.125rem;
-  padding: 0 2px;
+  font-size: 1.25rem;
+  padding: 0 3px;
 }
 
 .target-value-inputs input.range-max-input[hidden],
@@ -6989,17 +7368,18 @@ input,
 
 .stat-mode-controls {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 6px;
-  padding-top: 8px;
-  border-top: 1px solid var(--border);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
 }
 
 .stat-mode-control {
-  border: 0;
+  border: 0 !important;
   background: var(--control);
-  padding: 4px 8px;
-  min-height: 2.5rem;
+  padding: 4px 10px;
+  min-height: 2.55rem;
   font-size: .875rem;
   color: var(--text-soft);
 }
@@ -7013,37 +7393,233 @@ input,
   border: 0;
   background: transparent;
   font-size: .875rem;
-  font-weight: 650;
+  font-weight: 700;
 }
 
 .stat-range-hint {
   font-size: .875rem;
 }
 
-/* Command Bar — Authoritative Bauhaus Solve Surface */
-.cmd-bar {
-  border: 1px solid var(--border);
+/* Horizontal Mods & Tuning Stepper Bar */
+.armor-budget-workbench.bh-mods-bar {
+  margin: 0 !important;
+  padding: 16px 24px !important;
+  border: 0 !important;
+  background: var(--surface) !important;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 28px;
+}
+
+.bh-mod-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: .9375rem;
+  font-weight: 700;
+}
+
+.bh-mod-stepper label {
+  font-size: .9375rem;
+  color: var(--text-soft);
+  margin: 0;
+}
+
+.bh-mod-stepper .ctrl {
+  display: inline-flex;
+  align-items: center;
+  background: var(--bg);
+}
+
+.bh-mod-stepper .ctrl button {
+  width: 2.4rem;
+  height: 2.4rem;
+  border: 0;
+  background: var(--control);
+  color: var(--text-soft);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.bh-mod-stepper .ctrl button:hover {
+  background: var(--control-hover);
+  color: var(--accent);
+}
+
+.bh-mod-stepper .ctrl input {
+  width: 2.75rem;
+  height: 2.4rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  text-align: center;
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 1rem;
+  font-weight: 850;
+}
+
+.bh-check-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: .9375rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.bh-check-line input[type="checkbox"] {
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: var(--accent);
+}
+
+.plus5-only-hint {
+  font-size: .875rem;
+  color: var(--text-dim);
+}
+
+#inputCard #statMins,
+#inputCard #realtimeRangeSummary,
+#inputCard #upgradeTargetBudget {
+  padding-inline: 24px;
+}
+
+/* ===== Band 3: Two-Zone Bauhaus Solve Command Bar ===== */
+.cmd-bar.bh-cmd-bar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 26rem;
+  align-items: stretch;
+  gap: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
   border-bottom: 2px solid var(--accent);
   background: var(--sheet);
-  padding: 12px 18px;
+}
+
+.bh-cmd-left {
+  padding: 16px 24px;
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  min-width: 0;
 }
 
 .cmd-status {
-  font-size: 1rem;
-  font-weight: 800;
+  font-size: 1.0625rem;
+  font-weight: 850;
 }
 
-.cmd-bar-actions .btn-solve {
-  min-height: 2.75rem;
-  padding: 10px 24px;
-  font-size: 1rem;
+.cmd-meta,
+.cmd-bar-depth,
+.cmd-bar-help {
+  font-size: .875rem;
 }
 
-/* Results Workspace */
+.cmd-bar-depth select {
+  min-height: 2.4rem;
+  border: 0;
+  background: var(--control);
+  font-size: .9375rem;
+  font-weight: 700;
+}
+
+.cmd-bar-actions.bh-cmd-bay {
+  background: var(--accent);
+  color: var(--accent-ink);
+  padding: 14px 20px;
+  display: grid;
+  gap: 8px;
+  align-content: center;
+}
+
+.bh-solve-cta[hidden],
+.bh-bay-subbtn[hidden] {
+  display: none !important;
+}
+
+.bh-solve-cta {
+  width: 100%;
+  min-height: 3.15rem;
+  padding: 0 18px !important;
+  border: 0 !important;
+  background: var(--accent-ink) !important;
+  color: #fff !important;
+  font-size: 1.0625rem !important;
+  font-weight: 900 !important;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.bh-solve-cta:hover:not(:disabled) {
+  background: #1e2129 !important;
+  color: #fff !important;
+}
+
+.bh-cta-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.bh-bay-subrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.bh-bay-subbtn {
+  flex: 1 1 auto;
+  white-space: nowrap;
+  min-height: 2.3rem !important;
+  padding: 4px 10px !important;
+  border: 1px solid rgba(17, 18, 21, 0.35) !important;
+  background: rgba(17, 18, 21, 0.08) !important;
+  color: var(--accent-ink) !important;
+  font-size: .875rem !important;
+  font-weight: 800 !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.bh-bay-subbtn:hover:not(:disabled) {
+  background: rgba(17, 18, 21, 0.18) !important;
+  color: var(--accent-ink) !important;
+}
+
+.bh-bay-subbtn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ===== Band 4: Results Workspace & Architectural Footer ===== */
+.result-workspace {
+  padding: 0;
+  margin: 0;
+}
+
 .target-strip-card {
   border-radius: 1px !important;
-  border-color: var(--border);
+  border: 0;
+  border-bottom: 1px solid var(--border);
   background: var(--sheet);
+}
+
+.target-strip-card .comp-item {
+  border-color: var(--border);
 }
 
 .inventory-strip,
@@ -7054,13 +7630,16 @@ input,
   background: var(--sheet);
 }
 
-.target-strip-card .comp-item {
-  border-color: var(--border);
+.inventory-results-workspace {
+  border-left: 0;
+  border-right: 0;
 }
 
 .plan-browser-toolbar {
   background: var(--surface);
   border-bottom: 1px solid var(--border);
+  padding: 8px 14px;
+  gap: 6px;
 }
 
 .plan-chip {
@@ -7080,7 +7659,8 @@ input,
 .inventory-result-option {
   border-bottom: 1px solid var(--border);
   border-left: 3px solid transparent;
-  padding: 14px 16px;
+  padding: 8px 14px;
+  gap: 3px;
 }
 
 .inventory-result-option:hover {
@@ -7106,43 +7686,81 @@ input,
 }
 
 .footer {
+  margin: 0;
+  padding: 24px 24px 16px;
   border-top: 1px solid var(--border);
-  padding-top: 20px;
   font-size: .875rem;
   color: var(--text-dim);
 }
 
-/* Responsive Breakpoints (preserving desktop shell and narrow mobile overflow safety) */
-@media (max-width: 1199px) {
-  .card--fragments .input-grid {
+/* ===== Responsive Breakpoints ===== */
+@media (max-width: 1180px) {
+  .advanced-constraints-body.bh-constraints-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bh-constraint-cell {
+    border-right: 0 !important;
+    border-bottom: 1px solid var(--border) !important;
+  }
+  .bh-constraint-cell:last-child {
+    border-bottom: 0 !important;
+  }
+  .card--fragments .input-grid.bh-frag-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  #targetGrid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .cmd-bar.bh-cmd-bar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bh-cmd-left {
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
   }
 }
 
 @media (max-width: 899px) {
-  #targetGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  #targetGrid.target-matrix {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .target-stat-group:nth-child(3n) {
+    border-right: 1px solid var(--border) !important;
+  }
+  .target-stat-group:nth-child(2n) {
+    border-right: 0 !important;
+  }
+  .target-stat-group:nth-child(n + 4) {
+    border-bottom: 1px solid var(--border) !important;
+  }
+  .target-stat-group:nth-child(n + 5) {
+    border-bottom: 0 !important;
   }
 }
 
 @media (max-width: 680px) {
   body:not(:has(.desktop-app)) .container {
-    padding: 14px 14px calc(var(--cmd-bar-offset, 160px) + 1.5rem);
+    padding: 0 0 calc(var(--cmd-bar-offset, 180px) + 1.5rem);
     border-left: 0;
     border-right: 0;
   }
-  .card--fragments .input-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .header.bh-header {
+    margin-inline: 14px;
   }
-  #targetGrid {
+  .bh-top-row {
+    padding-inline: 0 !important;
+  }
+  .notice.notice--free.bh-pledge-strip,
+  .bh-band-head,
+  .bh-constraint-cell,
+  .bh-frag-strip,
+  .bh-budget-strip,
+  .armor-budget-workbench.bh-mods-bar,
+  .footer {
+    padding-inline: 14px !important;
+  }
+  .card--fragments .input-grid.bh-frag-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
   }
   .target-stat-group {
-    padding: 10px;
+    padding: 12px 10px !important;
   }
   .stat-mode-controls {
     grid-template-columns: minmax(0, 1fr);
@@ -7157,10 +7775,37 @@ input,
     font-size: 1.25rem;
     min-height: 2.75rem;
   }
+  body:not(:has(.desktop-app)) .cmd-bar.bh-cmd-bar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 40;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  body:not(:has(.desktop-app)) .bh-cmd-left {
+    padding: 8px 12px;
+    gap: 6px 12px;
+  }
+  body:not(:has(.desktop-app)) .cmd-bar-actions.bh-cmd-bay {
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+    gap: 6px;
+  }
+  body:not(:has(.desktop-app)) .bh-solve-cta {
+    min-height: 2.75rem;
+  }
 }
 
-@media (max-width: 420px) {
-  #targetGrid {
+@media (max-width: 480px) {
+  #targetGrid.target-matrix {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .target-stat-group {
+    border-right: 0 !important;
+    border-bottom: 1px solid var(--border) !important;
+  }
+  .target-stat-group:last-child {
+    border-bottom: 0 !important;
+  }
+  .bh-field-pair {
     grid-template-columns: minmax(0, 1fr);
   }
 }

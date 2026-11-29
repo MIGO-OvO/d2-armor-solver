@@ -197,9 +197,9 @@ GitHub Secrets 只能保护构建前的值，不能让已发布的浏览器代�
 
 ## 版本与技术文档
 
-当前源码版本为 **v3.1.4**：在保留全部求解算法与约束边界的前提下，完成 Web 工作台与离线桌面端工作台的 **Bauhaus V3** 视觉与交互重构（统一 `0px` 直角架构、全界面可读字号保底、纯原生 SVG 图标、3×2 目标步进矩阵与实时预算比例条、醒目的高级约束入口），同步最近算法层与 Bungie/CSV 一致性修复到本地桌面端，并为桌面版新增无边框自定义 Bauhaus 标题栏及基于 GitHub Releases 的后台自动检查、下载与静默安装更新能力。
+当前源码版本为 **v3.1.5**：在 v3.1.4 基础上，针对 Web 工作台与离线桌面端工作台完成了真正的 **Bauhaus V3 DOM 骨架与布局重构**（严格还原单行 Bauhaus 顶栏、Band 1 职业｜异域｜套装三栏平铺约束、Band 2 碎片归零 + 比例条 + 3×2 目标步进矩阵 + 横向模组步进条、Band 3 左右分栏与琥珀色主求解控制区、Band 4 全幅双栏结果表），并继续提供桌面端无边框自定义标题栏与 GitHub Release 自动后台更新。
 
-- [v3.1.4 发布说明](docs/release-notes-v3.1.4.md) · [v3.1.3 发布说明](docs/release-notes-v3.1.3.md) · [全部 Release](https://github.com/MIGO-OvO/d2-armor-solver/releases)
+- [v3.1.5 发布说明](docs/release-notes-v3.1.5.md) · [v3.1.4 发布说明](docs/release-notes-v3.1.4.md) · [v3.1.3 发布说明](docs/release-notes-v3.1.3.md) · [全部 Release](https://github.com/MIGO-OvO/d2-armor-solver/releases)
 - [V3.1 优化与测量方法](docs/solver-v31-optimization.md) · [原始基准数据](docs/benchmarks/solver-v31.json)
 - [算法优化说明](docs/algorithm-optimization.zh-CN.md) · [并行库存验证](docs/parallel-inventory-validation.md)
 

@@ -451,12 +451,27 @@ function renderInputs() {
     <div class="input-group fragment-stat-control">
       <label class="icon-text stat-name fragment-stat-name" style="color:${STAT_COLORS[s]}">${icon(s)}<span>${STAT_LABELS[s]}</span></label>
       <div class="fragment-stepper">
-        <button type="button" class="icon-btn" onclick="adjFragment('${s}',-10)" aria-label="${STAT_LABELS[s]} -10" title="${STAT_LABELS[s]} -10">${icon('caret-down')}</button>
+        <button type="button" class="icon-btn" onclick="adjFragment('${s}',-10)" aria-label="${STAT_LABELS[s]} -10" title="${STAT_LABELS[s]} -10">${icon('minus', { size: 'sm' })}</button>
         <span id="fragVal_${s}" class="fragment-value">0</span>
-        <button type="button" class="icon-btn" onclick="adjFragment('${s}',10)" aria-label="${STAT_LABELS[s]} +10" title="${STAT_LABELS[s]} +10">${icon('caret-up')}</button>
+        <button type="button" class="icon-btn" onclick="adjFragment('${s}',10)" aria-label="${STAT_LABELS[s]} +10" title="${STAT_LABELS[s]} +10">${icon('plus', { size: 'sm' })}</button>
       </div>
     </div>`).join('');
   updateBudget();
+}
+
+function resetFragments() {
+  for (const s of STATS) {
+    const el = document.getElementById('fragVal_' + s);
+    if (el) {
+      el.textContent = '0';
+      el.style.color = '';
+    }
+  }
+  updateBudget();
+  scheduleRealtimeRanges();
+  saveCurrentDraft();
+  saveUpgradeDraft();
+  updateUpgradeBudgetSummary();
 }
 
 function resetTargetStats() {
@@ -566,6 +581,12 @@ function updateBudget() {
     `<span>Total stat budget</span><strong>${budget}</strong><small>450 base + ${modBudget} from mods</small>`
   );
 
+  const netFrag = STATS.reduce((sum, s) => sum + getFragVal(s), 0);
+  const netEl = document.getElementById('fragmentNetSummary');
+  if (netEl) {
+    const sign = netFrag > 0 ? `+${netFrag}` : String(netFrag);
+    netEl.textContent = l(`净修正：${sign}`, `淨修正：${sign}`, `Net change: ${sign}`);
+  }
   // Compute armor needed vs budget (with fragments factored in)
   const { targetSum, armorNeeded, diff } = getTargetBudgetUsage(budget);
   const stripEl = document.getElementById('budgetAreaStrip');
@@ -783,6 +804,18 @@ function sync10to5() {
   document.getElementById('numPlus10').value = n10;
   document.getElementById('numPlus5').value = 5 - n10;
   updateBudget();
+}
+
+function adjModCount(kind, delta) {
+  const targetId = kind === '10' ? 'numPlus10' : 'numPlus5';
+  const input = document.getElementById(targetId);
+  if (!input) return;
+  const current = parseInt(input.value, 10) || 0;
+  input.value = String(Math.max(0, Math.min(5, current + delta)));
+  if (kind === '10') sync10to5();
+  else sync5to10();
+  scheduleRealtimeRanges();
+  saveCurrentDraft();
 }
 
 function adjPlus3(delta) {
@@ -2608,22 +2641,39 @@ function syncCommandBarLabels() {
   }
 }
 
+function selectImportClass(classId) {
+  const select = document.getElementById("importClass");
+  if (!select) return;
+  select.value = classId || "";
+  updateImportOptions();
+}
+
 function renderUpgradeImportPanel() {
   const el = document.getElementById("upgradeImportPanel");
-  if (!el) return;
+  const headHost = document.getElementById("armorSourceHeadHost");
+  const bodyHost = document.getElementById("upgradeImportBody");
+  const classHost = document.getElementById("classConstraintCell");
+  const exoticHost = document.getElementById("exoticConstraintHost");
+  const loadoutsHost = document.getElementById("savedBungieLoadoutsHost");
+  if (!el || !headHost || !bodyHost || !classHost || !exoticHost || !loadoutsHost) return;
   const restoreDetails = preserveDisclosureState(el);
   const isScratchMode = calculatorMode === "solve";
-  const importHeading = l("已有护甲", "已有防具", "Owned armor");
+  const importHeading = l("已有护甲与配装约束", "已有防具與配裝限制", "Owned armor & constraints");
   const { slots: exoticSlots, names: exoticNames } = getInventoryExoticPickerData();
-  const classOptions = [
+  const classList = [
     ["", isScratchMode
-      ? l("请选择职业", "請選擇職業", "Choose a class")
-      : l("全部职业", "全部職業", "All classes")],
+      ? l("不限", "不限", "Any")
+      : l("全部", "全部", "All")],
     ["hunter", l("猎人", "獵人", "Hunter")],
     ["titan", l("泰坦", "泰坦", "Titan")],
     ["warlock", l("术士", "術士", "Warlock")],
-  ].map(([value, label]) =>
-    `<option value="${value}" ${importClassFilter === value ? "selected" : ""}>${label}</option>`
+  ];
+  const classOptions = classList.map(([value, label]) =>
+    `<option value="${value}" ${importClassFilter === value ? "selected" : ""}>${
+      value === ""
+        ? (isScratchMode ? l("请选择职业", "請選擇職業", "Choose a class") : l("全部职业", "全部職業", "All classes"))
+        : label
+    }</option>`
   ).join("");
   const exoticSlotOptions = [
     `<option value="">${l("先选择部位", "先選擇部位", "Choose a slot")}</option>`,
@@ -2643,84 +2693,87 @@ function renderUpgradeImportPanel() {
     ? l(`已导入 ${importedInventory.length} 件`, `已匯入 ${importedInventory.length} 件`, `${importedInventory.length} imported`)
     : l("未导入", "未匯入", "Not imported");
   const toggleLabel = inventoryImportExpanded
-    ? l("收起", "收起", "Collapse")
-    : l("展开", "展開", "Expand");
+    ? l("收起选项", "收起選項", "Hide options")
+    : l("库存选项", "庫存選項", "Inventory options");
   const effectiveCount = importedInventory.length === 0
     ? 0
     : filterArmorItems(importedInventory, {
       classId: importClassFilter || undefined,
       tier5Only: importTier5Only,
     }).length;
+  const activeClassLabel = classList.find(([value]) => value === importClassFilter)?.[1]
+    || l("不限", "不限", "Any");
+  const exoticBadge = describeFixedExoticConstraint() || l("未固定", "未固定", "Not fixed");
 
   el.classList.toggle('is-collapsed', !inventoryImportExpanded);
-  el.innerHTML = `
-    <div class="armor-source-head">
-      <div class="armor-source-title">
-        <h2 id="armorSourceHeading">${importHeading}</h2>
-        <span class="upgrade-import-state">${importState}</span>
-      </div>
-      <div class="armor-source-actions">
-        <label class="upgrade-import-file">
-          <span class="btn upgrade-import-primary">${icon("folder")}${importedInventory.length > 0 ? l("重新导入", "重新匯入", "Replace inventory") : l("导入清单", "匯入清單", "Import inventory")}</span>
-          <input type="file" id="dimCsvFile" accept=".csv,text/csv" onchange="handleDimCsvFile(this)">
-        </label>
-        ${isScratchMode ? "" : `<button type="button" class="btn" data-import-dependent onclick="applyEquippedLoadout()">${icon("refresh")}${l("填入当前穿戴", "填入目前穿戴", "Fill equipped loadout")}</button>`}
-        <button type="button" class="btn upgrade-import-toggle" id="toggleInventoryImportButton" aria-expanded="${inventoryImportExpanded}" aria-controls="upgradeImportBody" onclick="toggleInventoryImportPanel()">${icon(inventoryImportExpanded ? 'up' : 'down')}<span>${toggleLabel}</span></button>
-        <a class="btn-link armor-source-help-toggle" id="dimImportGuideLink" href="../guide/#dim-import" target="_blank" rel="noopener noreferrer">${icon('hint')}<span>${t('dimImportHelpToggle')}</span></a>
-      </div>
+  headHost.innerHTML = `
+    <div class="armor-source-title bh-band-title">
+      <h2 id="armorSourceHeading">${importHeading}</h2>
+      <span class="upgrade-import-state bh-band-sub">${importState}</span>
     </div>
-    <div class="upgrade-import-body" id="upgradeImportBody" ${inventoryImportExpanded ? '' : 'hidden'}>
-      <div class="armor-filter-toolbar" id="armorFilterToolbar" aria-label="${l("已有护甲筛选与操作", "已有防具篩選與操作", "Owned armor filters and actions")}">
-        <div class="upgrade-import-status" id="upgradeImportSummary" aria-live="polite"></div>
-        <label class="import-class-select">
-          <span>${l("职业", "職業", "Class")}</span>
-          <select id="importClass" onchange="updateImportOptions()">${classOptions}</select>
-        </label>
-        <label class="import-tier-toggle">
-          <input type="checkbox" id="importTier5Only" data-import-dependent ${importTier5Only ? "checked" : ""} onchange="updateImportOptions()">
-          <span>${l("仅 Tier 5", "僅 Tier 5", "Tier 5 only")}</span>
-        </label>
-        <span class="armor-filter-count" id="armorFilterCount">${l(
-          `当前有效 ${effectiveCount} 件`,
-          `目前有效 ${effectiveCount} 件`,
-          `${effectiveCount} effective`,
-        )}</span>
-        <div class="upgrade-import-actions">
-          <button type="button" class="btn danger" data-import-dependent onclick="clearImportedInventory()">${icon("trash")}${l("清空", "清空", "Clear")}</button>
-        </div>
-      </div>
+    <div class="armor-source-actions bh-band-actions">
+      <label class="upgrade-import-file">
+        <span class="btn upgrade-import-primary">${icon("folder")}${importedInventory.length > 0 ? l("重新导入", "重新匯入", "Replace inventory") : l("导入 DIM CSV", "匯入 DIM CSV", "Import DIM CSV")}</span>
+        <input type="file" id="dimCsvFile" accept=".csv,text/csv" onchange="handleDimCsvFile(this)">
+      </label>
+      ${isScratchMode ? "" : `<button type="button" class="btn" data-import-dependent onclick="applyEquippedLoadout()">${icon("refresh")}${l("填入当前穿戴", "填入目前穿戴", "Fill equipped loadout")}</button>`}
+      <button type="button" class="btn upgrade-import-toggle" id="toggleInventoryImportButton" aria-expanded="${inventoryImportExpanded}" aria-controls="upgradeImportBody" onclick="toggleInventoryImportPanel()">${icon('sliders', { size: 'sm' })}<span>${toggleLabel}</span></button>
+      <a class="btn-link armor-source-help-toggle" id="dimImportGuideLink" href="../guide/#dim-import" target="_blank" rel="noopener noreferrer">${icon('hint')}<span>${t('dimImportHelpToggle')}</span></a>
     </div>
-    <details class="advanced-constraints" id="advancedConstraints" data-disclosure-key="advanced-constraints">
-      <summary>
-        ${icon('sliders', { size: 'sm' })}
-        <span class="advanced-constraints-title">${l("高级约束", "進階限制", "Advanced constraints")}</span>
-        <span class="advanced-constraints-value" id="advancedConstraintsSummary"></span>
-      </summary>
-      <div class="advanced-constraints-body">
-        <section class="constraint-panel" aria-labelledby="exoticConstraintTitle">
-          <h4 class="constraint-panel-title" id="exoticConstraintTitle">${l("异域约束", "異域限制", "Exotic constraint")}</h4>
-          <div class="inventory-solve-options" id="inventorySolveOptions">
-            <div class="inventory-exotic-picker" aria-label="${l("固定异域筛选", "固定異域篩選", "Fixed Exotic filters")}">
-              <label class="inventory-fixed-exotic-control">
-                <span>${l("异域部位", "異域部位", "Exotic slot")}</span>
-                <select id="inventoryExoticSlotFilter" onchange="updateInventoryExoticSlot()" ${!importClassFilter || exoticSlots.length === 0 ? "disabled" : ""}>${exoticSlotOptions}</select>
-              </label>
-              <label class="inventory-fixed-exotic-control">
-                <span>${l("异域名称", "異域名稱", "Exotic name")}</span>
-                <select id="inventoryFixedExoticName" onchange="updateInventorySolveOptions()" ${isClassItemSlot || !inventoryExoticSlotFilter || exoticNames.length === 0 ? "disabled" : ""}>${exoticNameOptions}</select>
-              </label>
-            </div>
-            <p class="inventory-solve-option-hint constraint-caption" id="inventorySolveOptionHint"></p>
-          </div>
-        </section>
-        <section class="constraint-panel" aria-labelledby="setConstraintTitle">
-          <h4 class="constraint-panel-title" id="setConstraintTitle">${l("套装要求", "套裝要求", "Set requirement")}</h4>
-          <div class="upgrade-set-effects" id="upgradeSetEffects"></div>
-        </section>
-      </div>
-    </details>
-    ${getSavedBungieLoadoutsHtml()}
   `;
+  bodyHost.hidden = !inventoryImportExpanded;
+  bodyHost.innerHTML = `
+    <div class="armor-filter-toolbar" id="armorFilterToolbar" aria-label="${l("已有护甲筛选与操作", "已有防具篩選與操作", "Owned armor filters and actions")}">
+      <div class="upgrade-import-status" id="upgradeImportSummary" aria-live="polite"></div>
+      <label class="import-tier-toggle bh-check-line">
+        <input type="checkbox" id="importTier5Only" data-import-dependent ${importTier5Only ? "checked" : ""} onchange="updateImportOptions()">
+        <span>${l("仅 Tier 5", "僅 Tier 5", "Tier 5 only")}</span>
+      </label>
+      <span class="armor-filter-count" id="armorFilterCount">${l(
+        `当前有效 ${effectiveCount} 件`,
+        `目前有效 ${effectiveCount} 件`,
+        `${effectiveCount} effective`,
+      )}</span>
+      <div class="upgrade-import-actions">
+        <button type="button" class="btn danger" data-import-dependent onclick="clearImportedInventory()">${icon("trash")}${l("清空", "清空", "Clear")}</button>
+      </div>
+    </div>
+  `;
+  classHost.innerHTML = `
+    <div class="bh-constraint-head">
+      <h4 class="constraint-panel-title" id="classConstraintTitle">${l("职业约束", "職業限制", "Class constraint")}</h4>
+      <span class="bh-constraint-badge" id="classConstraintBadge">${escapeHtml(activeClassLabel)} · ${effectiveCount} ${l("件", "件", "pc")}</span>
+    </div>
+    <div class="bh-class-tabs" role="group" aria-label="${l("快速选择职业", "快速選擇職業", "Quick class filter")}">
+      ${classList.map(([value, label]) => `
+        <button type="button" class="bh-class-btn${importClassFilter === value ? " is-active" : ""}" data-class-btn="${value}" aria-pressed="${importClassFilter === value}" onclick="selectImportClass('${value}')">${label}</button>
+      `).join("")}
+    </div>
+    <label class="import-class-select bh-field">
+      <span>${l("职业筛选", "職業篩選", "Class")}</span>
+      <select id="importClass" onchange="updateImportOptions()">${classOptions}</select>
+    </label>
+  `;
+  exoticHost.innerHTML = `
+    <div class="bh-constraint-head">
+      <h4 class="constraint-panel-title" id="exoticConstraintTitle">${l("异域约束", "異域限制", "Exotic constraint")}</h4>
+      <span class="bh-constraint-badge">${escapeHtml(exoticBadge)}</span>
+    </div>
+    <div class="inventory-solve-options" id="inventorySolveOptions">
+      <div class="inventory-exotic-picker bh-field-pair" aria-label="${l("固定异域筛选", "固定異域篩選", "Fixed Exotic filters")}">
+        <label class="inventory-fixed-exotic-control bh-field">
+          <span>${l("异域部位", "異域部位", "Exotic slot")}</span>
+          <select id="inventoryExoticSlotFilter" onchange="updateInventoryExoticSlot()" ${!importClassFilter || exoticSlots.length === 0 ? "disabled" : ""}>${exoticSlotOptions}</select>
+        </label>
+        <label class="inventory-fixed-exotic-control bh-field">
+          <span>${l("异域名称", "異域名稱", "Exotic name")}</span>
+          <select id="inventoryFixedExoticName" onchange="updateInventorySolveOptions()" ${isClassItemSlot || !inventoryExoticSlotFilter || exoticNames.length === 0 ? "disabled" : ""}>${exoticNameOptions}</select>
+        </label>
+      </div>
+      <p class="inventory-solve-option-hint constraint-caption" id="inventorySolveOptionHint"></p>
+    </div>
+  `;
+  loadoutsHost.innerHTML = getSavedBungieLoadoutsHtml();
   updateImportSummary();
   renderInventorySolveOptions();
   renderSetEffects();
@@ -4081,6 +4134,11 @@ function setImportClass(classId) {
   syncBungieTargetCharacter();
   const select = document.getElementById("importClass");
   if (select) select.value = importClassFilter;
+  document.querySelectorAll("[data-class-btn]").forEach(btn => {
+    const active = (btn.dataset.classBtn || "") === importClassFilter;
+    btn.classList.toggle("is-active", active);
+    btn.setAttribute("aria-pressed", String(active));
+  });
   updateImportSummary();
 }
 
@@ -4509,6 +4567,12 @@ function renderSetEffects() {
           <p class="set-active-desc">${escapeHtml(bonus.desc)}</p>
         </div>`).join("")}</div>` : ""}
   `;
+  const setBadge = document.getElementById("setConstraintBadge");
+  if (setBadge) {
+    setBadge.textContent = setRequirement && setRequirement.type !== "none"
+      ? formatSetRequirementLabel(setRequirement)
+      : l("不要求", "不要求", "None");
+  }
   syncUpgradeLocks();
   restoreDetails();
   updateAdvancedConstraintsSummary();
@@ -8078,7 +8142,10 @@ Object.assign(window, {
   setStatRule,
   adjFragment,
   adjustTargetStat,
+  adjModCount,
   adjPlus3,
+  resetFragments,
+  selectImportClass,
   analyzeArmorUpgrades,
   addManualOwnedArmor,
   applyBungieSavedLoadout,

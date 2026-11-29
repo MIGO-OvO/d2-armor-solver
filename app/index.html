@@ -89,7 +89,12 @@
       <path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
     </symbol>
     <symbol id="i-sliders" viewBox="0 0 24 24">
-      <path d="M4 7h16M8 4v6M4 17h16M16 14v6M4 12h16M12 9v6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+      <path d="M4 7h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+      <circle cx="9" cy="7" r="2.2" fill="var(--sheet, #111215)" stroke="currentColor" stroke-width="1.9"/>
+      <circle cx="15" cy="17" r="2.2" fill="var(--sheet, #111215)" stroke="currentColor" stroke-width="1.9"/>
+    </symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24">
+      <rect x="6" y="6" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.9"/>
     </symbol>
     <symbol id="i-caret-up" viewBox="0 0 24 24">
       <path d="M5.6 15.4 12 8.6l6.4 6.8Z" fill="currentColor"/>
@@ -123,43 +128,45 @@
 </svg>
 <a class="skip-link" href="#inputCard" data-i18n="skipToTargets">跳到目标输入</a>
 <main class="container" aria-labelledby="pageTitle">
-  <div class="header">
-    <div class="header-tools">
-      <div class="header-actions">
-        <a class="header-action" id="userGuideLink" href="../guide/" target="_blank" rel="noopener noreferrer">
-          <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-hint"/></svg>
-          <span data-i18n="helpOpenLabel">使用说明</span>
-        </a>
-        <button type="button" class="header-action" id="openSavedBuilds" onclick="openSavedBuildsDrawer()" aria-haspopup="dialog" aria-controls="savedBuildsDrawer">
-          <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-folder"/></svg>
-          <span data-i18n="savedBuildsOpenLabel">已保存方案</span>
-          <span class="header-action-count" id="savedBuildsCount" aria-hidden="true">0</span>
-        </button>
+  <header class="header bh-header">
+    <div class="bh-top-row">
+      <div class="bh-brand">
+        <span class="bh-mark" aria-hidden="true">T5</span>
+        <div class="bh-brand-copy">
+          <h1 id="pageTitle" data-i18n-html="pageHeading">命运2 <span>T5</span> 配装求解器</h1>
+          <p class="subtitle" data-i18n="pageSubtitle">设置目标属性 → 计算 5 件护甲的最佳组合 · 12 种护甲框架 · 自动分配调整</p>
+        </div>
       </div>
-      <div class="language-switcher">
-        <label for="pageLanguage" data-i18n="pageLanguageLabel">网页语言</label>
-        <select id="pageLanguage" onchange="changePageLanguage()">
-          <option value="zh-chs">简体中文</option>
-          <option value="zh-cht">繁體中文</option>
-          <option value="en">English</option>
-        </select>
+      <div class="header-tools">
+        <div class="header-actions">
+          <a class="header-action" id="userGuideLink" href="../guide/" target="_blank" rel="noopener noreferrer">
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-hint"/></svg>
+            <span data-i18n="helpOpenLabel">使用说明</span>
+          </a>
+          <button type="button" class="header-action" id="openSavedBuilds" onclick="openSavedBuildsDrawer()" aria-haspopup="dialog" aria-controls="savedBuildsDrawer">
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-folder"/></svg>
+            <span data-i18n="savedBuildsOpenLabel">已保存方案</span>
+            <span class="header-action-count" id="savedBuildsCount" aria-hidden="true">0</span>
+          </button>
+          <a class="page-title-friend" href="https://starside.work/" target="_blank" rel="noopener noreferrer">
+            <span data-i18n="friendSiteName">Destiny 2 中文资料台</span>
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-external"/></svg>
+          </a>
+        </div>
+        <div class="language-switcher">
+          <label for="pageLanguage" data-i18n="pageLanguageLabel">网页语言</label>
+          <select id="pageLanguage" onchange="changePageLanguage()">
+            <option value="zh-chs">简体中文</option>
+            <option value="zh-cht">繁體中文</option>
+            <option value="en">English</option>
+          </select>
+        </div>
+        <div class="header-bungie-auth" id="headerBungieAuth" aria-live="polite"></div>
       </div>
-      <div class="header-bungie-auth" id="headerBungieAuth" aria-live="polite"></div>
     </div>
-    <!-- Title row: the heading plus the friend-site jump link. The link shares
-         the row at desktop widths and wraps below the heading on narrow ones. -->
-    <div class="page-title-row">
-      <h1 id="pageTitle" data-i18n-html="pageHeading">命运2 <span>T5</span> 配装求解器</h1>
-      <a class="page-title-friend" href="https://starside.work/" target="_blank" rel="noopener noreferrer">
-        <span data-i18n="friendSiteName">Destiny 2 中文资料台</span>
-        <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-external"/></svg>
-      </a>
-    </div>
-    <p class="subtitle" data-i18n="pageSubtitle">设置目标属性 → 计算 5 件护甲的最佳组合 · 12 种护甲框架 · 自动分配调整</p>
-  </div>
+  </header>
 
-  <!-- Free notice: one thin line. The full explanation lives behind 使用说明. -->
-  <div class="notice notice--free" id="freeNotice">
+  <div class="notice notice--free bh-pledge-strip" id="freeNotice">
     <span class="notice-free-claim">
       <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-free"/></svg>
       <strong data-i18n="freeNotice">本程序完全免费</strong>
@@ -174,7 +181,7 @@
     </a>
   </div>
 
-  <div class="solver-mode-switch" role="group" aria-label="计算模式" data-i18n-aria="calculatorModeLabel">
+  <div class="solver-mode-switch bh-mode-bar" role="group" aria-label="计算模式" data-i18n-aria="calculatorModeLabel">
     <button type="button" id="modeSolveButton" aria-pressed="true" onclick="setCalculatorMode('solve')">
       <span data-i18n="standardModeButton">从零求解</span>
     </button>
@@ -183,17 +190,74 @@
     </button>
   </div>
 
-  <section class="inventory-import-card" id="inventoryImportCard" hidden aria-label="已有护甲" data-i18n-aria="inventoryImportAriaLabel">
-    <div id="upgradeImportPanel" class="upgrade-import-panel"></div>
+  <!-- Band 1: Owned Armor & Flat 3-Column Bauhaus Constraints -->
+  <section class="inventory-import-card bh-band" id="inventoryImportCard" hidden aria-label="已有护甲" data-i18n-aria="inventoryImportAriaLabel">
+    <div id="upgradeImportPanel" class="upgrade-import-panel">
+      <div class="armor-source-head bh-band-head" id="armorSourceHeadHost"></div>
+      <div class="upgrade-import-body bh-inventory-options" id="upgradeImportBody" hidden></div>
+      <details class="advanced-constraints bh-constraints-disclosure" id="advancedConstraints" data-disclosure-key="advanced-constraints" open>
+        <summary class="bh-constraints-summary">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-sliders"/></svg>
+          <span class="advanced-constraints-title" data-i18n="advancedConstraintsTitle">高级约束</span>
+          <span class="advanced-constraints-value" id="advancedConstraintsSummary"></span>
+        </summary>
+        <div class="advanced-constraints-body bh-constraints-grid">
+          <section class="constraint-panel bh-constraint-cell" id="classConstraintCell" aria-labelledby="classConstraintTitle"></section>
+          <section class="constraint-panel bh-constraint-cell" id="exoticConstraintCell" aria-labelledby="exoticConstraintTitle">
+            <div id="exoticConstraintHost"></div>
+            <div class="exotic-settings">
+              <label class="exotic-mode-toggle" for="useExoticMode">
+                <input type="checkbox" id="useExoticMode" onchange="toggleExoticMode()">
+                <span data-i18n-html="exoticModeLabel">启用<strong style="color:var(--accent);">异域职业物品模式</strong></span>
+              </label>
+              <div id="exoticSettingsBody" class="bh-exotic-inline" style="display:none;">
+                <p class="exotic-mode-desc" data-i18n="exoticModeDescription">
+                  锁定异域职业物品的主要/次要/第三属性框架，再用其余四件传说护甲计算最优解与六维理论极限。调整由求解器自动分配，无需手动指定。
+                </p>
+                <div class="exotic-mode-detail" data-i18n="exoticModeDetail">
+                  选择职业及左右栏特性后，程序自动锁定对应的 30/25/20 固定框架；右栏特性与主要/次要属性冲突时按游戏候补顺序取剩余属性。调整属性由求解器自动分配。
+                </div>
+                <div class="exotic-settings-grid">
+                  <div class="input-group">
+                    <label for="exoticClass" data-i18n="classLabel">职业</label>
+                    <select id="exoticClass" onchange="updateExoticPerkOptions({ syncInventory: true })"></select>
+                  </div>
+                  <div class="input-group">
+                    <label for="exoticPrimaryPerk" data-i18n="primaryPerkLabel">主特性（左栏，决定主要/次要属性）</label>
+                    <select id="exoticPrimaryPerk" onchange="updateExoticFramework()"></select>
+                  </div>
+                  <div class="input-group">
+                    <label for="exoticSecondaryPerk" data-i18n="secondaryPerkLabel">副特性（右栏，决定第三属性）</label>
+                    <select id="exoticSecondaryPerk" onchange="updateExoticFramework()"></select>
+                  </div>
+                </div>
+                <div id="exoticFrameworkSummary"></div>
+              </div>
+            </div>
+          </section>
+          <section class="constraint-panel bh-constraint-cell" id="setConstraintCell" aria-labelledby="setConstraintTitle">
+            <div class="bh-constraint-head">
+              <h4 class="constraint-panel-title" id="setConstraintTitle" data-i18n="setConstraintHeading">套装要求</h4>
+              <span class="bh-constraint-badge" id="setConstraintBadge"></span>
+            </div>
+            <div class="upgrade-set-effects" id="upgradeSetEffects"></div>
+          </section>
+        </div>
+      </details>
+      <div id="savedBungieLoadoutsHost"></div>
+    </div>
   </section>
 
-  <section class="card upgrade-build-card" id="upgradeBuildCard" hidden aria-labelledby="upgradeBuildHeading">
-    <div class="upgrade-card-header">
-      <h2 id="upgradeBuildHeading">
-        <span data-i18n="upgradeCurrentHeading">当前五件护甲</span>
-        <small class="upgrade-card-copy" data-i18n="upgradeBuildDescription">默认只显示五件摘要；展开一件即可编辑，切换时自动收起上一件。</small>
-      </h2>
-      <div class="upgrade-bulk-actions">
+  <!-- Upgrade Mode: Current 5 Pieces -->
+  <section class="card upgrade-build-card bh-band" id="upgradeBuildCard" hidden aria-labelledby="upgradeBuildHeading">
+    <div class="upgrade-card-header bh-band-head">
+      <div class="bh-band-title">
+        <h2 id="upgradeBuildHeading">
+          <span data-i18n="upgradeCurrentHeading">当前五件护甲</span>
+          <small class="upgrade-card-copy" data-i18n="upgradeBuildDescription">默认只显示五件摘要；展开一件即可编辑，切换时自动收起上一件。</small>
+        </h2>
+      </div>
+      <div class="upgrade-bulk-actions bh-band-actions">
         <button type="button" class="btn" onclick="setAllUpgradeLocked(false)"><span data-i18n="upgradeUnlockAll">全部可替换</span></button>
         <button type="button" class="btn" onclick="setAllUpgradeLocked(true)"><span data-i18n="upgradeLockAll">全部保留</span></button>
       </div>
@@ -215,115 +279,113 @@
     </div>
   </section>
 
+  <!-- Band 2: Fragments + Proportional Area Strip + 3x2 Target Matrix + Mods Bar -->
   <div class="workspace-grid">
-  <div class="card card--fragments" id="fragmentCard">
-    <h2 data-i18n="fragmentsHeading">碎片属性变化</h2>
-    <div class="input-grid" id="fragmentGrid"></div>
+  <div class="card card--fragments bh-band bh-frag-strip" id="fragmentCard">
+    <div class="bh-frag-strip-head">
+      <div class="bh-band-title">
+        <h2 data-i18n="fragmentsHeading">碎片属性变化</h2>
+        <span class="bh-band-sub" id="fragmentNetSummary"></span>
+      </div>
+      <button type="button" class="btn" id="btnResetFragments" onclick="resetFragments()">
+        <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-refresh"/></svg>
+        <span data-i18n="resetFragmentsButton">碎片归零</span>
+      </button>
+    </div>
+    <div class="input-grid bh-frag-grid" id="fragmentGrid"></div>
   </div>
 
-  <div class="card card--targets" id="inputCard">
-    <h2>
-      <span data-i18n="targetsHeading">目标六维属性</span>
-      <button class="btn target-reset-btn" type="button" onclick="resetTargetStats()">
-        <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-refresh"/></svg><span data-i18n="resetTargetsButton">恢复默认值</span>
-      </button>
-    </h2>
-    <p class="upgrade-target-hint" data-i18n="upgradeTargetHint">这里填最低目标。勾选“必须达标”后，该属性会优先满足；其余方案再按总缺口从小到大排列。高于目标仍视为达标。</p>
-    <p class="target-mode-hint" data-i18n="targetModeHint"></p>
-    <div class="area-strip" id="budgetAreaStrip" aria-hidden="true"></div>
-    <div class="input-grid" id="targetGrid"></div>
-    <div class="upgrade-target-budget" id="upgradeTargetBudget" aria-live="polite"></div>
-    <div id="realtimeRangeSummary" style="margin-top:8px;display:none;" aria-live="polite"></div>
-    <div class="exotic-settings">
-      <label class="exotic-mode-toggle" for="useExoticMode">
-        <input type="checkbox" id="useExoticMode" onchange="toggleExoticMode()" style="accent-color:var(--accent);width:17px;height:17px;">
-        <span data-i18n-html="exoticModeLabel">启用<strong style="color:var(--accent);">异域职业物品模式</strong></span>
-      </label>
-      <div id="exoticSettingsBody" style="display:none;">
-        <p style="color:var(--text-dim);margin-top:6px;" data-i18n="exoticModeDescription">
-          锁定异域职业物品的主要/次要/第三属性框架，再用其余四件传说护甲计算最优解与六维理论极限。调整由求解器自动分配，无需手动指定。
-        </p>
-        <div style="color:var(--text-dim);margin:6px 0 10px;" data-i18n="exoticModeDetail">
-          选择职业及左右栏特性后，程序自动锁定对应的 30/25/20 固定框架；右栏特性与主要/次要属性冲突时按游戏候补顺序取剩余属性。调整属性由求解器自动分配。
-        </div>
-        <div class="exotic-settings-grid">
-          <div class="input-group">
-            <label for="exoticClass" data-i18n="classLabel">职业</label>
-            <select id="exoticClass" onchange="updateExoticPerkOptions({ syncInventory: true })"></select>
-          </div>
-          <div class="input-group">
-            <label for="exoticPrimaryPerk" data-i18n="primaryPerkLabel">主特性（左栏，决定主要/次要属性）</label>
-            <select id="exoticPrimaryPerk" onchange="updateExoticFramework()"></select>
-          </div>
-          <div class="input-group">
-            <label for="exoticSecondaryPerk" data-i18n="secondaryPerkLabel">副特性（右栏，决定第三属性）</label>
-            <select id="exoticSecondaryPerk" onchange="updateExoticFramework()"></select>
-          </div>
-        </div>
-        <div id="exoticFrameworkSummary"></div>
-      </div>
-    </div>
-    <div class="armor-budget-workbench">
-      <div class="budget-toolbar">
-        <div class="input-group">
-          <label for="numPlus5" data-i18n="plus5ModCount">+5模组数量</label>
-          <input type="number" id="numPlus5" value="0" min="0" max="5" onchange="sync5to10()">
-        </div>
-        <div class="input-group">
-          <label for="numPlus10" data-i18n="plus10ModCount">+10模组数量</label>
-          <input type="number" id="numPlus10" value="5" min="0" max="5" onchange="sync10to5()">
-        </div>
+  <div class="card card--targets bh-band bh-targets-band" id="inputCard">
+    <div class="bh-budget-strip">
+      <div class="bh-budget-top">
+        <h2 class="bh-targets-title" data-i18n="targetsHeading">目标六维属性</h2>
         <div class="budget-info" id="budgetInfo" aria-live="polite"></div>
       </div>
-      <div class="plus3-panel">
-        <div class="plus5-only-preference">
-          <label class="plus5-only-toggle">
-            <input type="checkbox" id="onlyPlus5Tuning" onchange="toggleOnlyPlus5Tuning()">
-            <span data-i18n-html="onlyPlus5TuningLabel">只使用<strong style="color:var(--accent);">+5/-5</strong>调整（不使用+3）</span>
-          </label>
-          <span class="plus5-only-hint" id="onlyPlus5TuningHint" data-i18n="onlyPlus5TuningHint">选中后，求解方案不会分配+3调整。</span>
-        </div>
-        <label class="plus3-toggle">
-          <input type="checkbox" id="usePlus3" onchange="togglePlus3()">
-          <span data-i18n-html="plus3ModeLabel">启用调整<strong style="color:var(--accent);">+3</strong>模式（免费+3点/件）</span>
-        </label>
-        <div id="plus3CountRow" class="plus3-count">
-          <span data-i18n="selectWord">选择</span>
-          <button type="button" class="icon-btn" onclick="adjPlus3(-1)" aria-label="减少 +3 件数" title="减少 +3 件数"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-caret-down"/></svg></button>
-          <span id="plus3CountVal" class="plus3-count-value">1</span>
-          <button type="button" class="icon-btn" onclick="adjPlus3(1)" aria-label="增加 +3 件数" title="增加 +3 件数"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-caret-up"/></svg></button>
-          <span data-i18n="plus3PiecesSuffix">件护甲使用+3模式（其余用+5/-5）</span>
-        </div>
+      <p class="upgrade-target-hint" data-i18n="upgradeTargetHint">这里填最低目标。勾选“必须达标”后，该属性会优先满足；其余方案再按总缺口从小到大排列。高于目标仍视为达标。</p>
+      <p class="target-mode-hint" data-i18n="targetModeHint"></p>
+      <div class="bh-budget-bar-row">
+        <div class="area-strip" id="budgetAreaStrip" aria-hidden="true"></div>
+        <button class="btn target-reset-btn" type="button" onclick="resetTargetStats()">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-refresh"/></svg><span data-i18n="resetTargetsButton">恢复默认值</span>
+        </button>
       </div>
       <div id="targetSumDisplay" aria-live="polite" style="display:none;"></div>
-      <div id="statMins" style="display:none;"></div>
+      <div class="upgrade-target-budget" id="upgradeTargetBudget" aria-live="polite"></div>
+      <div id="realtimeRangeSummary" style="display:none;" aria-live="polite"></div>
     </div>
+
+    <div class="input-grid target-matrix" id="targetGrid"></div>
+
+    <div class="armor-budget-workbench bh-mods-bar">
+      <div class="bh-mod-stepper">
+        <label for="numPlus10" data-i18n="plus10ModCount">+10模组数量</label>
+        <div class="ctrl">
+          <button type="button" onclick="adjModCount('10',-1)" aria-label="-1"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-minus"/></svg></button>
+          <input type="number" id="numPlus10" value="5" min="0" max="5" onchange="sync10to5()">
+          <button type="button" onclick="adjModCount('10',1)" aria-label="+1"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg></button>
+        </div>
+      </div>
+      <div class="bh-mod-stepper">
+        <label for="numPlus5" data-i18n="plus5ModCount">+5模组数量</label>
+        <div class="ctrl">
+          <button type="button" onclick="adjModCount('5',-1)" aria-label="-1"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-minus"/></svg></button>
+          <input type="number" id="numPlus5" value="0" min="0" max="5" onchange="sync5to10()">
+          <button type="button" onclick="adjModCount('5',1)" aria-label="+1"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg></button>
+        </div>
+      </div>
+      <label class="plus5-only-toggle bh-check-line">
+        <input type="checkbox" id="onlyPlus5Tuning" onchange="toggleOnlyPlus5Tuning()">
+        <span data-i18n-html="onlyPlus5TuningLabel">只使用<strong style="color:var(--accent);">+5/-5</strong>调整（不使用+3）</span>
+      </label>
+      <span class="plus5-only-hint" id="onlyPlus5TuningHint" data-i18n="onlyPlus5TuningHint">选中后，求解方案不会分配+3调整。</span>
+      <label class="plus3-toggle bh-check-line">
+        <input type="checkbox" id="usePlus3" onchange="togglePlus3()">
+        <span data-i18n-html="plus3ModeLabel">启用调整<strong style="color:var(--accent);">+3</strong>模式（免费+3点/件）</span>
+      </label>
+      <div id="plus3CountRow" class="plus3-count">
+        <span data-i18n="selectWord">选择</span>
+        <button type="button" class="icon-btn" onclick="adjPlus3(-1)" aria-label="减少 +3 件数" title="减少 +3 件数"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-minus"/></svg></button>
+        <span id="plus3CountVal" class="plus3-count-value">1</span>
+        <button type="button" class="icon-btn" onclick="adjPlus3(1)" aria-label="增加 +3 件数" title="增加 +3 件数"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg></button>
+        <span data-i18n="plus3PiecesSuffix">件护甲使用+3模式（其余用+5/-5）</span>
+      </div>
+    </div>
+    <div id="statMins" style="display:none;"></div>
   </div>
   </div>
 
   <!-- ============================================================
-       Search / Command Bar — the single place for search state and every
-       result-level action. It never repeats what a plan header already says.
+       Band 3: Authoritative Two-Zone Solve Command Bar
        ============================================================ -->
-  <section class="cmd-bar" id="searchCommandBar" aria-label="搜索与配装命令">
-    <div class="cmd-bar-status">
-      <span class="cmd-status" id="searchStatus" role="status" aria-live="polite" aria-atomic="true">等待开始</span>
-      <small class="cmd-meta" id="searchStatistics"></small>
+  <section class="cmd-bar bh-cmd-bar" id="searchCommandBar" aria-label="搜索与配装命令">
+    <div class="bh-cmd-left">
+      <div class="cmd-bar-status">
+        <span class="cmd-status" id="searchStatus" role="status" aria-live="polite" aria-atomic="true">等待开始</span>
+        <small class="cmd-meta" id="searchStatistics"></small>
+      </div>
+      <div class="cmd-bar-depth">
+        <label for="searchProfile" id="searchProfileLabel">搜索深度</label>
+        <select id="searchProfile" onchange="setSearchProfile(this.value)" aria-describedby="searchProfileHelp">
+          <option value="fast">快速</option><option value="balanced" selected>均衡</option><option value="deep">深度</option>
+        </select>
+        <span id="searchProfileHelp" class="cmd-bar-help"></span>
+      </div>
     </div>
-    <div class="cmd-bar-depth">
-      <label for="searchProfile" id="searchProfileLabel">搜索深度</label>
-      <select id="searchProfile" onchange="setSearchProfile(this.value)" aria-describedby="searchProfileHelp">
-        <option value="fast">快速</option><option value="balanced" selected>均衡</option><option value="deep">深度</option>
-      </select>
-      <span id="searchProfileHelp" class="cmd-bar-help"></span>
-    </div>
-    <div class="cmd-bar-actions">
-      <button type="button" class="btn" id="cancelSearch" onclick="stopSearches()" disabled>停止搜索</button>
-      <button class="btn-solve" id="btnSolve" type="button" onclick="solve()"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-solve"/></svg><span id="btnSolveLabel">求解最佳配装</span></button>
-      <button class="btn-solve" id="btnUpgradeAnalyze" type="button" onclick="analyzeArmorUpgrades()" hidden><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-solve"/></svg><span data-i18n="upgradeAnalyzeButton">分析优先替换</span></button>
-      <button class="btn" id="saveBuildButton" type="button" onclick="saveBuild()"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-save"/></svg><span data-i18n="saveBuildButton">保存当前配装</span></button>
-      <button class="btn" id="cmdExportDim" type="button" onclick="exportInventorySolution(selectedUnifiedIndex)" disabled><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-share"/></svg><span id="cmdExportDimLabel">导出 DIM</span></button>
-      <button class="btn btn-solve" id="cmdEquipButton" type="button" onclick="equipInventorySolution(selectedUnifiedIndex)" hidden><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg><span id="cmdEquipLabel">装备</span></button>
+    <div class="cmd-bar-actions bh-cmd-bay">
+      <button class="btn-solve bh-solve-cta" id="btnSolve" type="button" onclick="solve()">
+        <span class="bh-cta-main"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-solve"/></svg><span id="btnSolveLabel">求解最佳配装</span></span>
+        <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg>
+      </button>
+      <button class="btn-solve bh-solve-cta" id="btnUpgradeAnalyze" type="button" onclick="analyzeArmorUpgrades()" hidden>
+        <span class="bh-cta-main"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-solve"/></svg><span data-i18n="upgradeAnalyzeButton">分析优先替换</span></span>
+        <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg>
+      </button>
+      <div class="bh-bay-subrow">
+        <button class="btn bh-bay-subbtn" id="saveBuildButton" type="button" onclick="saveBuild()"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-save"/></svg><span data-i18n="saveBuildButton">保存当前配装</span></button>
+        <button type="button" class="btn bh-bay-subbtn" id="cancelSearch" onclick="stopSearches()" disabled><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-stop"/></svg><span>停止搜索</span></button>
+        <button class="btn bh-bay-subbtn" id="cmdExportDim" type="button" onclick="exportInventorySolution(selectedUnifiedIndex)" disabled><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-share"/></svg><span id="cmdExportDimLabel">导出 DIM</span></button>
+        <button class="btn bh-bay-subbtn" id="cmdEquipButton" type="button" onclick="equipInventorySolution(selectedUnifiedIndex)" hidden><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg><span id="cmdEquipLabel">装备</span></button>
+      </div>
     </div>
   </section>
 
@@ -341,8 +403,8 @@
   </div>
 
   <!-- ============================================================
-       Result workspace — target strip, inventory source strip, and the
-       two-column plan browser / selected loadout surface.
+       Band 4: Result workspace — target strip, inventory source strip,
+       and the spacious two-column plan browser / selected loadout surface.
        ============================================================ -->
   <div class="result-workspace" id="resultWorkspace">
     <div class="results" id="results">
@@ -381,8 +443,6 @@
       <section class="inventory-strip" id="ownedGearSection" hidden aria-label="库存来源"></section>
     </div>
 
-    <!-- Live feedback lives in the command bar status and #messages; announcing
-         the whole workspace again on every progressive tick would be noise. -->
     <section class="inventory-results" id="inventoryResults" hidden></section>
 
     <section class="card upgrade-results" id="upgradeResults" hidden aria-labelledby="upgradeResultsHeading">
@@ -393,8 +453,6 @@
 
   <!-- ============================================================
        Global overlays — the saved-plan manager and the save dialog.
-       They live outside the result workspace so a saved plan is reachable
-       from the input state too, and they never occupy document flow height.
        ============================================================ -->
   <div class="overlay-scrim" id="overlayScrim" hidden onclick="closeOverlays()"></div>
 
@@ -438,7 +496,7 @@
   <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="false"></div>
 
   <div class="footer" data-i18n-html="footerContent">
-    <div class="footer-title">命运2 T5配装求解器 · Ver 3.1.4</div>
+    <div class="footer-title">命运2 T5配装求解器 · Ver 3.1.5</div>
     <div class="footer-credits">
       <div class="footer-credit"><span class="footer-role">优化版</span><span>MIGO-OvO</span><span class="footer-dot" aria-hidden="true">·</span><a href="https://github.com/MIGO-OvO" target="_blank" rel="noopener noreferrer">GitHub</a><span class="footer-dot" aria-hidden="true">·</span><a href="https://space.bilibili.com/23930138?spm_id_from=333.1007.0.0" target="_blank" rel="noopener noreferrer">B站</a><span class="footer-dot" aria-hidden="true">·</span><span>反馈群 1104108070</span></div>
       <div class="footer-credit footer-credit--secondary"><span class="footer-role">原版作者</span><span class="footer-dot" aria-hidden="true">·</span><a href="https://space.bilibili.com/57597346" target="_blank" rel="noopener noreferrer">B站主页</a></div>
