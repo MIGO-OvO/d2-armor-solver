@@ -1661,7 +1661,7 @@ input[type="checkbox"]:focus-visible {
 .bungie-character:focus-within { outline: 3px solid var(--accent); outline-offset: 3px; }
 .bungie-character input { width: 16px; height: 16px; accent-color: var(--accent); flex-shrink: 0; }
 .bungie-character img { object-fit: cover; flex-shrink: 0; }
-.bungie-character-copy { display: grid; gap: 4px; min-width: 0; }
+.bungie-character-copy { display: grid; flex: 1 1 0; gap: 4px; min-width: 0; }
 .bungie-character-copy strong { font-size: 1.0625rem; }
 .bungie-character-copy small { color: #e1e5ef; overflow-wrap: anywhere; }
 .bungie-character-power { margin-inline-start: auto; font-variant-numeric: tabular-nums; color: #ffe28a; font-weight: 700; }

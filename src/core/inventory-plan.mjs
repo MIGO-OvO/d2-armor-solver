@@ -458,7 +458,7 @@ function compareSameSourcePlans(left, right) {
 // Bind a fresh planning problem to the same target/rules and budget. Physical
 // pieces keep their slots and immutable capabilities; only catalog farm pieces
 // are free variables. This is mathematical feasibility, not execution preflight.
-function planningContext(solution, pool, classId, fixedExotic, setRequirement) {
+function planningContext(solution, pool, classId, fixedExotic, setRequirement, cachedCapabilities = null) {
   if (!solution.problemSpec?.valid) return null;
   const exoticIndex = solution.exoticIndex ?? (fixedExotic
     ? getSolutionRequirements(solution).findIndex(r => r.slot === fixedExotic.slot) : -1);
@@ -470,25 +470,27 @@ function planningContext(solution, pool, classId, fixedExotic, setRequirement) {
     secondaryPerkId: selection?.secondaryPerkId} : null);
   const farmExotic = config ? {...config, sourceId: null, id: null, slot: exoticSlot,
     hash: fixed?.hash ?? config.hash ?? null, exotic: true, setHash: null} : null;
-  const capabilities = pool.map(createPieceCapability);
+  const capabilityOf = item => cachedCapabilities?.capabilityByItem.get(item) || createPieceCapability(item);
+  const capabilities = cachedCapabilities?.capabilities
+    || pool.map(capabilityOf).filter(c => c.errors.length === 0);
   const problem = {...solution.problemSpec, pieceCapabilities: capabilities,
     inventoryContext: {...solution.problemSpec.inventoryContext, planInventory: true,
       reassignModifiers: true, modifierBudget: {...solution.problemSpec.budget},
       classId, fixedExotic: fixed, farmExotic, setRequirement}};
   const physical = item => {
-    const c = createPieceCapability(item);
+    const c = capabilityOf(item);
     return {...item, sourceId: c.identity, archetype: c.archetype,
       baseStats: {...c.projectedBaseStats}, physicalBaseStats: {...c.baseStats},
       requiresMasterwork: STATS.some(s => c.projectedBaseStats[s] !== c.baseStats[s]),
       masterworkStats: c.masterworkStats};
   };
   const eligible = item => {
-    const c = createPieceCapability(item);
+    const c = capabilityOf(item);
     return c.identity && c.mathDataKnown && c.masterworkStats?.length === 3
       && (!classId || item.classId === classId)
       && (item.slot === exoticSlot ? matchesFixedExotic(item, fixed) : !item.exotic);
   };
-  return {problem, physical, eligible, farmExotic, pool};
+  return {problem, physical, eligible, capabilityOf, farmExotic, pool};
 }
 
 function certifyPlan(plan, context, candidate, chosen, slots, setRequirement) {
@@ -1312,11 +1314,12 @@ function searchMacroEquivalentPlan({
 // different plan in the same problem, never a macro-equivalent realization of
 // the source. Its results are bounded and always reported as incomplete.
 function reoptimizeConstraintPlan(plan, context, pool, setRequirement, checkpoint) {
+  if (plan.feasible && plan.ownedCount >= INVENTORY_PLAN_SLOTS.length) return null;
   const rows = INVENTORY_PLAN_SLOTS.map(slot => {
     const seen = new Set();
     const candidates = pool.filter(item => item.slot === slot && context.eligible(item))
       .sort((a, b) => sortCandidates(a, b, setRequirement)).filter(item => {
-        const c = createPieceCapability(item);
+        const c = context.capabilityOf(item);
         const key = `${c.mathEquivalenceKey}|${c.classId}|${item.setHash || 0}`;
         if (seen.has(key)) return false;
         seen.add(key);
@@ -1386,6 +1389,9 @@ export function rankInventoryPlans({
 } = {}) {
   const normalizedSetRequirement = getSetRequirement(setRequirement);
   const pool = items.filter(item => !classId || item.classId === classId).map(normalizePieceNumbers);
+  const capabilityByItem = new Map(pool.map(item => [item, createPieceCapability(item)]));
+  const capabilities = [...capabilityByItem.values()].filter(c => c.errors.length === 0);
+  const cachedCapabilities = { capabilityByItem, capabilities };
   const eligibleItemsByKey = new Map();
   for (const item of pool) {
     const key = getEligibilityKey(item);
@@ -1515,7 +1521,7 @@ export function rankInventoryPlans({
       score: solution.score,
       assignmentCost: getAssignmentCost(assignment.chosen.map(item => item || {tuningInstalled: false, armorModSize: 0}), solution),
     };
-    const context = planningContext(solution, pool, classId, fixedExotic, normalizedSetRequirement);
+    const context = planningContext(solution, pool, classId, fixedExotic, normalizedSetRequirement, cachedCapabilities);
     if (context) {
       const certified = certifyPlan(plan, context, solution, assignment.chosen,
         requirements.map(r => r.slot), normalizedSetRequirement);

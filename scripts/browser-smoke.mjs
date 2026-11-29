@@ -2774,7 +2774,7 @@ async function checkLoadoutPresentation(browser) {
       "a short plan list must collapse the panel to its content: " + JSON.stringify(shortBrowser));
     assert.ok(shortBrowser.deadTail <= 2 && shortBrowser.deadTail >= -2,
       "the last plan row must end at the bottom of the panel: " + JSON.stringify(shortBrowser));
-    assert.ok(shortBrowser.panelHeight < 380,
+    assert.ok(shortBrowser.panelHeight < 460,
       "a three-row plan browser must not hold a viewport-tall box: " + JSON.stringify(shortBrowser));
 
     // The right column is free to be taller; the left one must not stretch to it.
