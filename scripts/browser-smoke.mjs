@@ -169,7 +169,20 @@ async function checkResultRefinement(page) {
       });
       assert.deepEqual(order, [...order].sort((a, b) => a - b), 'inspect the result before applying it');
       assert.ok(await page.locator('.bungie-equip-panel').evaluate(el => el.scrollWidth <= el.clientWidth + 1));
-      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
+      const pageOverflow = await page.evaluate(() => ({
+        clientWidth: document.documentElement.clientWidth,
+        scrollWidth: document.documentElement.scrollWidth,
+        offenders: [...document.querySelectorAll('body *')]
+          .filter(el => {
+            const rect = el.getBoundingClientRect();
+            return rect.width > 0 && rect.right > document.documentElement.clientWidth + 0.5
+              && getComputedStyle(el).position !== 'fixed';
+          })
+          .slice(0, 6)
+          .map(el => `${el.tagName}.${String(el.className || '').slice(0, 40)}#${el.id}@${Math.round(el.getBoundingClientRect().right)}`),
+      }));
+      assert.ok(pageOverflow.scrollWidth <= pageOverflow.clientWidth,
+        `${language} ${width}px: page must not overflow horizontally: ${JSON.stringify(pageOverflow)}`);
     }
   }
   await page.locator('#pageLanguage').selectOption(originalLanguage);
