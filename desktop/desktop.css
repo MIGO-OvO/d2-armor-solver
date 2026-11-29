@@ -337,12 +337,11 @@ body {
 }
 
 .desktop-solver > .container {
-  max-width: 1520px;
+  max-width: none;
+  width: 100%;
   padding: 0;
   margin: 0 auto;
   background: #111215;
-  border-left: 1px solid #262933;
-  border-right: 1px solid #262933;
 }
 
 .desktop-content { display: block; }

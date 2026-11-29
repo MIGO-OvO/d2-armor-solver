@@ -6574,6 +6574,12 @@ body:not(:has(.desktop-app)) .container {
   border-right: 1px solid var(--border);
 }
 
+@media (min-width: 2100px) {
+  body:not(:has(.desktop-app)) .container {
+    max-width: min(92vw, 1960px);
+  }
+}
+
 /* Zero-radius architectural sheet geometry */
 .card,
 .inventory-import-card,
@@ -6981,9 +6987,10 @@ input,
 
 .bh-constraint-head {
   display: flex;
-  align-items: baseline;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px 10px;
 }
 
 .bh-constraint-cell .constraint-panel-title {
@@ -6991,6 +6998,8 @@ input,
   font-size: 1.0625rem;
   font-weight: 800;
   color: var(--text);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .bh-constraint-badge {
@@ -6999,6 +7008,8 @@ input,
   color: var(--accent);
   font-weight: 700;
   text-align: right;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .bh-class-tabs {
@@ -7123,13 +7134,86 @@ input,
   margin: 0;
 }
 
+/* Visually quiet prose helpers (replaced by self-evident Bauhaus UI + tooltips/aria) */
+.header.bh-header .subtitle,
+#inventorySolveOptionHint,
+.exotic-mode-desc,
+.exotic-mode-detail,
+.target-mode-hint,
+.upgrade-target-hint,
+.upgrade-card-copy,
+#onlyPlus5TuningHint,
+#searchProfileHelp,
+.bungie-equip-copy small {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+#setRequirementState,
+.budget-guidance {
+  display: none !important;
+}
+
+.bh-class-head-right {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.bh-constraint-cell .import-class-select {
+  margin: 0;
+}
+
+.bh-constraint-cell .import-class-select select {
+  width: auto;
+  min-width: 96px;
+  max-width: 150px;
+  min-height: 2.1rem;
+  padding: 2px 8px;
+  font-size: .875rem;
+}
+
+.set-status-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  margin-top: 2px;
+}
+
 /* ===== Band 2: Fragments + Area Strip + 3x2 Target Matrix + Mods Bar ===== */
 .workspace-grid {
-  display: flex !important;
-  flex-direction: column !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  align-items: stretch !important;
+  justify-items: stretch !important;
+  width: 100% !important;
   gap: 0 !important;
   margin: 0 !important;
   padding: 0 !important;
+}
+
+.workspace-grid > .card,
+#fragmentCard,
+#inputCard,
+.bh-budget-strip,
+.bh-budget-top,
+.bh-budget-bar-row,
+#targetSumDisplay,
+#targetGrid,
+.armor-budget-workbench.bh-mods-bar {
+  width: 100% !important;
+  max-width: none !important;
 }
 
 .bh-frag-strip {
@@ -7224,6 +7308,35 @@ input,
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
+}
+
+.budget-balance {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding: 8px 14px;
+  margin-top: 2px;
+}
+
+.budget-balance-content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+}
+
+.budget-balance-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.budget-balance-foot {
+  margin-top: 0;
 }
 
 .area-strip {
@@ -7686,11 +7799,18 @@ input,
 }
 
 .footer {
-  margin: 0;
+  max-width: none !important;
+  width: 100% !important;
+  margin: 0 !important;
   padding: 24px 24px 16px;
   border-top: 1px solid var(--border);
   font-size: .875rem;
   color: var(--text-dim);
+  text-align: center;
+}
+
+.footer-credits {
+  justify-content: center;
 }
 
 /* ===== Responsive Breakpoints ===== */
