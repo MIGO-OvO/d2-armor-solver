@@ -3231,7 +3231,8 @@ a:focus-visible {
 }
 .target-stat-group > .stat-label {
   min-height: 2.75rem;
-  gap: var(--space-control);
+  flex-wrap: wrap;
+  gap: .25rem var(--space-control);
 }
 .target-stat-name > .icon {
   width: 1.5rem !important;
@@ -5637,7 +5638,8 @@ a:focus-visible {
   .bungie-sync-control,
   .bungie-sync-button,
   .bungie-account-menu,
-  .bungie-account-menu > summary { width: 100%; max-width: none; }
+  .bungie-account-menu > summary { min-width: 0; width: 100%; max-width: none; }
+  .bungie-sync-button { white-space: normal; }
   .bungie-sync-control { justify-items: stretch; }
   .header-tools .language-switcher { justify-content: space-between; }
   .bungie-account-popover { right: 0; width: min(100%, calc(100vw - 24px)); }
