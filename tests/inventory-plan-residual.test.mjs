@@ -256,3 +256,42 @@ test('non-template inventory roll qualifies by residual re-solve, not old assign
   assert.deepEqual(plan.matchedSolution.totals, solution.totals);
   assert.deepEqual(solution, before);
 });
+
+test('incomplete-stats Exotic in vault does not poison valid Legendary certification or fixed-Exotic near-miss', () => {
+  const {solution, items} = fixture();
+  const incompleteExotic = {
+    id: 'incomplete-exotic',
+    hash: 910001,
+    name: 'Incomplete Exotic',
+    slot: 'helmet',
+    classId: 'hunter',
+    tier: '5',
+    exotic: true,
+    archetypeId: 'Siegebreaker',
+    tertiary: 'health',
+    tuningMode: 'shift',
+    tuningFrom: 'melee',
+    tuningTo: 'grenade',
+    armorModSize: 10,
+    armorModStat: 'weapons',
+    baseStats: {},
+    setHash: null,
+  };
+  const pool = [...items, incompleteExotic];
+
+  const [unconstrained] = rankInventoryPlans({solutions: [solution], items: pool, classId: 'hunter'});
+  checkPlan(unconstrained, 5);
+  assert.equal(unconstrained.matchingProof.complete, true);
+
+  const [fixed] = rankInventoryPlans({
+    solutions: [solution],
+    items: pool,
+    classId: 'hunter',
+    fixedExotic: {slot: 'helmet', classId: 'hunter', hash: 910001, name: 'Incomplete Exotic'},
+  });
+  checkPlan(fixed, 4);
+  const exoticPiece = fixed.pieces.find(piece => piece.exotic);
+  assert.equal(exoticPiece.slot, 'helmet');
+  assert.equal(exoticPiece.item, null);
+  assert.equal(exoticPiece.closestItem?.id, 'incomplete-exotic');
+});

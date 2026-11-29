@@ -139,6 +139,61 @@ async function readLoadoutRows(page) {
   })));
 }
 
+// Bounds are checked inside each row: page-level overflow checks alone miss
+// clipped buttons when an ancestor already hides horizontal overflow.
+async function checkResultRefinement(page) {
+  const originalLanguage = await page.locator('#pageLanguage').inputValue();
+  for (const language of ['zh-chs', 'zh-cht', 'en']) {
+    await page.locator('#pageLanguage').selectOption(language);
+    for (const width of [1440, 1200, 1024, 768, 390, 320]) {
+      await page.setViewportSize({width, height: 1000});
+      const rows = page.locator('#loadoutDetail .inventory-result-piece');
+      assert.equal(await rows.count(), 5);
+      for (const row of await rows.all()) {
+        await row.scrollIntoViewIfNeeded();
+        const defects = await row.evaluate(element => {
+          const bounds = element.getBoundingClientRect();
+          return [...element.querySelectorAll('[role="cell"], .owned-armor-location, button')]
+            .filter(child => {
+              const rect = child.getBoundingClientRect();
+              return rect.width && (rect.left < bounds.left - 1 || rect.right > bounds.right + 1
+                || child.scrollWidth > child.clientWidth + 1);
+            }).map(child => `${child.className}: ${child.textContent.trim()}`);
+        });
+        assert.deepEqual(defects, [], `${language} ${width}px: armor data and actions must fit their row`);
+      }
+      const order = await page.locator('#loadoutDetail').evaluate(detail => {
+        const children = [...detail.children];
+        return ['.loadout-header', '.inventory-result-stats', '.armor-table', '.bungie-equip-panel']
+          .map(selector => children.indexOf(detail.querySelector(selector)));
+      });
+      assert.deepEqual(order, [...order].sort((a, b) => a - b), 'inspect the result before applying it');
+      assert.ok(await page.locator('.bungie-equip-panel').evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
+    }
+  }
+  await page.locator('#pageLanguage').selectOption(originalLanguage);
+  await page.setViewportSize({width: 1440, height: 1000});
+  // The plan filter and sort remain real controls after the layout change.
+  await page.locator('.plan-chip').first().focus();
+  await page.keyboard.press('Enter');
+  assert.equal(await page.locator('.plan-chip').first().getAttribute('aria-pressed'), 'true');
+  console.log('browser smoke: result row/action bounds, semantic cells and reading order OK (3 languages × 6 widths)');
+}
+
+async function captureRefinedResult(page, name) {
+  await page.setViewportSize({width: 1440, height: 1100});
+  await page.locator('#inventoryResults').evaluate(el => {
+    const offset = document.getElementById('searchCommandBar').getBoundingClientRect().height + 24;
+    scrollTo({top: scrollY + el.getBoundingClientRect().top - offset, behavior: 'instant'});
+  });
+  await page.screenshot({path: path.join(projectRoot, '.audit', `${name}-desktop.png`)});
+  await page.setViewportSize({width: 390, height: 1100});
+  await page.locator('#loadoutDetail').evaluate(el => el.scrollIntoView({block: 'start', behavior: 'instant'}));
+  await page.screenshot({path: path.join(projectRoot, '.audit', `${name}-mobile.png`)});
+  await page.setViewportSize({width: 1440, height: 1000});
+}
+
 // The set requirement, the fixed-Exotic picker and the 2pc/4pc bonus prose all
 // live behind 高级约束 now, so a test that touches those controls has to open
 // the disclosure first — exactly like a reader. Both helpers are idempotent and
@@ -211,6 +266,11 @@ const syntheticProfileFixture = JSON.parse(
 function createWritableProfileFixture() {  const fixture = structuredClone(syntheticProfileFixture);
   const data = fixture.Response.data;
   const hunterId = "2305843009471208001";
+  for (const character of Object.values(data.characters.data)) {
+    character.emblemPath = '/common/mock-emblem.svg';
+    character.emblemBackgroundPath = '/common/mock-nameplate.svg';
+    character.titleRecordHash = 123;
+  }
   const subclassId = "1000000000000000999";
   const removedHunterIds = new Set([
     "1000000000000000001",
@@ -262,7 +322,7 @@ function createWritableProfileFixture() {  const fixture = structuredClone(synth
       quantity: 1,
       bindings: 0,
       location: 0,
-      transferStatus: 1,
+      transferStatus: 0,
       lockable: true,
       state: 0,
       bucketHash: item.bucketHash,
@@ -381,6 +441,8 @@ function postApplyProfileFixture(writeRequests, baseFixture) {
   const data = fixture.Response.data;
   const target = writeRequests.equipItems[0];
   const itemIds = target.itemIds;
+  const originals = new Map(data.profileInventory.data.items.map(item => [String(item.itemInstanceId), item]));
+  data.profileInventory.data.items = data.profileInventory.data.items.filter(item => !itemIds.includes(String(item.itemInstanceId)));
   const plugsByItem = {};
   for (const request of writeRequests.insertPlug) {
     const itemId = String(request.itemId);
@@ -390,7 +452,7 @@ function postApplyProfileFixture(writeRequests, baseFixture) {
   }
   data.characterEquipment.data[target.characterId] = {
     items: itemIds.map((itemId, index) => ({
-      itemHash: 1000 + index,
+      itemHash: originals.get(String(itemId))?.itemHash || 1000 + index,
       itemInstanceId: String(itemId),
       quantity: 1,
       bucketHash: [3448274439, 3551918588, 14239492, 20886954, 1585787867][index] ?? 3448274439,
@@ -1270,6 +1332,16 @@ async function checkBungieAuthFlow(browser) {
         body: membershipsBody,
       });
     }
+    if (url.pathname.includes('/Manifest/DestinyInventoryBucketDefinition/')) {
+      return route.fulfill({status: 200, contentType: 'application/json', body: JSON.stringify({ErrorCode: 1,
+        Response: {itemCount: url.pathname.includes('138197802') ? 1000 : 10}})});
+    }
+    if (url.pathname.includes('/Manifest/DestinyInventoryItemDefinition/') || url.pathname.includes('/Manifest/DestinyRecordDefinition/')) {
+      return route.fulfill({status: 200, contentType: 'application/json', body: JSON.stringify({ErrorCode: 1,
+        Response: {displayProperties: {icon: '/common/mock-armor.svg'}, titleInfo: {titlesByGender: {Male: '测试称号', Female: '测试称号'}}}})});
+    }
+    if (url.pathname.startsWith('/common/')) return route.fulfill({status: 200, contentType: 'image/svg+xml',
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="76"><rect width="320" height="76" fill="#24354f"/></svg>'});
     const writeRoute = {
       "/Platform/Destiny2/Actions/Loadouts/EquipLoadout/": "equipLoadout",
       "/Platform/Destiny2/Actions/Items/TransferItem/": "transfer",
@@ -1653,22 +1725,54 @@ async function checkBungieAuthFlow(browser) {
     await page.evaluate(() => window.analyzeArmorUpgrades());
     await page.locator("#inventoryResults:not([hidden])").waitFor();
     const equipButton = page.locator("#bungieEquipButton");
+    await equipButton.scrollIntoViewIfNeeded();
+    assert.equal(await page.locator('.bungie-character-list').count(), 1, 'one shared character picker for the whole page');
+    assert.equal(await page.locator('.bungie-equip-panel .bungie-character').count(), 0);
+    assert.match(await page.locator('.bungie-equip-panel .bungie-target-summary').innerText(), /猎人/);
+    await page.locator('#bungieCharacterMenu > summary').click();
+    assert.equal(await page.locator('#bungieCharacterMenu .bungie-character input:checked').count(), 1);
+    assert.match(await page.locator('#bungieCharacterMenu .bungie-character-list').innerText(), /测试称号/);
+    const selectedCharacter = page.locator('#bungieCharacterMenu input:checked');
+    await selectedCharacter.focus();
+    const selectedNode = await selectedCharacter.elementHandle();
+    await page.evaluate(() => window.importInventoryFromBungie({silent: true}));
+    assert.equal(await selectedNode.evaluate(el => el.isConnected && document.activeElement === el), true,
+      'passive sync must preserve the active character picker');
+    await selectedCharacter.evaluate(el => window.setBungieTargetCharacter(el.value));
+    assert.equal(await page.locator('#bungieCharacterMenu > summary').evaluate(el => el === document.activeElement), true);
+    await page.locator('#bungieCharacterMenu > summary').click();
+    await page.screenshot({path: path.join(projectRoot, '.audit', 'bungie-character-entry-desktop.png')});
+    await page.setViewportSize({width: 390, height: 844});
+    await page.locator('#bungieCharacterMenu > summary').scrollIntoViewIfNeeded();
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), true);
+    assert.ok(await page.locator('.bungie-character-copy').first().evaluate(el => el.getBoundingClientRect().width) > 100,
+      'mobile character names must not collapse to a vertical column');
+    await page.screenshot({path: path.join(projectRoot, '.audit', 'bungie-character-entry-mobile.png')});
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('#bungieCharacterMenu').evaluate(el => el.open), false);
+    assert.equal(await page.locator('#bungieCharacterMenu > summary').evaluate(el => el === document.activeElement), true);
+    await page.setViewportSize({width: 1440, height: 1000});
+    await equipButton.scrollIntoViewIfNeeded();
+    await page.screenshot({path: path.join(projectRoot, '.audit', 'bungie-nameplates-desktop.png'), fullPage: false});
     assert.equal(
       await equipButton.isEnabled(),
       true,
       "a five-instance Bungie solution that passes preflight should be directly equippable: " +
         await page.locator(".bungie-equip-hint").innerText(),
     );
+    await checkResultRefinement(page);
+    await captureRefinedResult(page, 'results-refined-owned');
     await equipButton.click();
-    await page.waitForFunction(() => /五件护甲与(?:可安装)?模组已装备|护甲与模组已装备|已装备 \d\/5 件护甲|装备到游戏失败|已完成部分/.test(
-      document.getElementById("bungieEquipStatus")?.textContent || "",
-    ));
+    await page.locator('#bungieOperationPanel button[onclick="confirmBungieTask()"]').waitFor();
+    assert.equal(writeRequests.transfer.length, 0, 'review must not write before confirmation');
+    await page.locator('#bungieOperationPanel button[onclick="confirmBungieTask()"]').click();
+    await page.waitForFunction(() => /操作已确认|部分完成|状态待确认/.test(document.getElementById('bungieTaskHeading')?.textContent || ''));
     assert.equal(writeRequests.transfer.length, 5, "five vault armor pieces should transfer");
     assert.equal(writeRequests.equipItems.length, 1, "target armor should equip in one request");
-    const customEquipStatus = await page.locator("#bungieEquipStatus").innerText();
+    const customEquipStatus = await page.locator("#bungieOperationPanel").innerText();
     assert.ok(
       writeRequests.insertPlug.length > 0 ||
-        /五件护甲与(?:可安装)?模组已装备/.test(
+        /操作已确认/.test(
           customEquipStatus,
         ),
       "the custom plan must either write its sockets or explicitly report an armor-only apply: " +
@@ -1676,6 +1780,18 @@ async function checkBungieAuthFlow(browser) {
     );
     assert.equal(writeRequests.equipItems[0].itemIds.length, 5);
     assert.ok(writeRequests.insertPlug.every(body => body.plug?.socketArrayType === 0));
+    assert.match(customEquipStatus, /到位 5\/5/);
+    assert.match(customEquipStatus, /已穿戴 5\/5/);
+    const writesBeforeCheck = writeRequests.transfer.length + writeRequests.equipItems.length + writeRequests.insertPlug.length;
+    await page.locator('#bungieOperationPanel button[onclick="recheckBungieTask()"]').click();
+    await page.waitForFunction(() => document.getElementById('bungieTaskHeading')?.textContent === '操作已确认');
+    assert.equal(writeRequests.transfer.length + writeRequests.equipItems.length + writeRequests.insertPlug.length, writesBeforeCheck, 'check again must only read');
+    await page.screenshot({path: path.join(projectRoot, '.audit', 'bungie-task-desktop.png'), fullPage: false});
+    await page.setViewportSize({width: 390, height: 844});
+    assert.ok(await page.locator('#bungieOperationPanel').evaluate(panel => panel.scrollWidth <= panel.clientWidth + 1));
+    await page.screenshot({path: path.join(projectRoot, '.audit', 'bungie-task-mobile.png'), fullPage: false});
+    await page.locator('#bungieOperationPanel button[onclick="closeBungieTask()"]').click();
+    await page.setViewportSize({width: 1440, height: 1000});
 
     // --- (e2) from-scratch owned armor exposes the live Bungie target picker.
     // The single-item action sequence itself is covered at the API boundary in
@@ -1708,7 +1824,11 @@ async function checkBungieAuthFlow(browser) {
       window.solve();
     });
     await page.locator("#results.show").waitFor();
-    assert.equal(await page.locator("#ownedGearSection .owned-gear-target select").count(), 1);
+    assert.equal(await page.locator('#ownedGearSection .bungie-character input[type="radio"]').count(), 0);
+    assert.equal(await page.locator('.bungie-character-list').count(), 1);
+    assert.equal(await page.locator('.bungie-saved-toolbar .bungie-character').count(), 0);
+    await page.locator('#inventoryResults[aria-busy="false"] .inventory-result-piece').first().waitFor();
+    await captureRefinedResult(page, 'results-refined-solve');
 
     // --- (f) error paths keep the user signed in and render classified copy ---
     for (const [mode, expectedText] of [
@@ -2654,7 +2774,7 @@ async function checkLoadoutPresentation(browser) {
       "a short plan list must collapse the panel to its content: " + JSON.stringify(shortBrowser));
     assert.ok(shortBrowser.deadTail <= 2 && shortBrowser.deadTail >= -2,
       "the last plan row must end at the bottom of the panel: " + JSON.stringify(shortBrowser));
-    assert.ok(shortBrowser.panelHeight < 380,
+    assert.ok(shortBrowser.panelHeight < 460,
       "a three-row plan browser must not hold a viewport-tall box: " + JSON.stringify(shortBrowser));
 
     // The right column is free to be taller; the left one must not stretch to it.

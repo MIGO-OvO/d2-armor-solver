@@ -4,218 +4,335 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="description" content="命运2 Armor 3.0 六维属性配装求解器：在线零安装使用，或下载完全离线、数据不出本机的版本。">
-<meta name="theme-color" content="#0f1117">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%230f1117'/%3E%3Cpath d='M15 18h34v8H36v23h-8V26H15z' fill='%23f4b53d'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#111215">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23111215'/%3E%3Cpath d='M15 18h34v8H36v23h-8V26H15z' fill='%23f4b53d'/%3E%3C/svg%3E">
 <title>命运2 T5配装求解器</title>
 <link rel="stylesheet" href="./src/styles/portal.css">
 </head>
 <body>
 <a class="skip-link" href="#mainContent" data-i18n="skipToContent">跳到主要内容</a>
 
-<div class="stat-rail" aria-hidden="true">
-  <span class="stat-rail__segment stat-rail__segment--health"></span>
-  <span class="stat-rail__segment stat-rail__segment--melee"></span>
-  <span class="stat-rail__segment stat-rail__segment--grenade"></span>
-  <span class="stat-rail__segment stat-rail__segment--super"></span>
-  <span class="stat-rail__segment stat-rail__segment--class"></span>
-  <span class="stat-rail__segment stat-rail__segment--weapons"></span>
-</div>
+<svg class="sr-only" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="g-health" viewBox="0 0 16 16"><path d="M6.5 2h3v4.5H14v3H9.5V14h-3V9.5H2v-3h4.5z" fill="currentColor"/></symbol>
+    <symbol id="g-melee" viewBox="0 0 16 16"><polygon points="8,2 14,13 2,13" fill="currentColor"/></symbol>
+    <symbol id="g-grenade" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5" fill="currentColor"/></symbol>
+    <symbol id="g-super" viewBox="0 0 16 16"><polygon points="8,1.5 14.5,8 8,14.5 1.5,8" fill="currentColor"/></symbol>
+    <symbol id="g-class" viewBox="0 0 16 16"><polygon points="8,1.5 13.8,4.8 13.8,11.2 8,14.5 2.2,11.2 2.2,4.8" fill="currentColor"/></symbol>
+    <symbol id="g-weapons" viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="11" height="11" fill="currentColor"/></symbol>
+  </defs>
+</svg>
 
-<header class="site-header">
-  <a class="brand" href="./" data-i18n-aria="brandHome" aria-label="命运2 T5配装求解器首页">
-    <span class="brand__mark" aria-hidden="true">T5</span>
-    <span class="brand__copy">
-      <strong data-i18n="brandName">命运2 配装求解器</strong>
-      <span>ARMOR 3.0 / LOADOUT LAB</span>
-    </span>
-  </a>
+<div class="bauhaus-sheet">
+  <header class="grid-header">
+    <a class="brand-cell" href="./" data-i18n-aria="brandHome" aria-label="命运2 T5配装求解器首页">
+      <span class="brand-mark" aria-hidden="true">T5</span>
+      <span class="brand-copy">
+        <strong data-i18n="brandName">命运2 配装求解器</strong>
+        <span>ARMOR 3.0 / V3.1</span>
+      </span>
+    </a>
 
-  <!-- Friend site: a plain outbound link. It sits next to the brand so it reads
-       as a recommendation, not as one of the page actions on the right. -->
-  <a class="site-friend" href="https://starside.work/" target="_blank" rel="noopener noreferrer">
-    <span data-i18n="friendSiteName">Destiny 2 中文资料台</span>
-    <svg class="site-friend__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <path d="M17.6 13.4V19a1.6 1.6 0 0 1-1.6 1.6H5A1.6 1.6 0 0 1 3.4 19V8A1.6 1.6 0 0 1 5 6.4h5.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M14.4 4h5.6v5.6M20 4l-8.2 8.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg>
-  </a>
-
-  <div class="language-control">
-    <label for="portalLanguage" data-i18n="languageLabel">网页语言</label>
-    <select id="portalLanguage">
-      <option value="zh-chs">简体中文</option>
-      <option value="zh-cht">繁體中文</option>
-      <option value="en">English</option>
-    </select>
-  </div>
-</header>
-
-<main id="mainContent">
-  <section class="trust-banner" aria-labelledby="trustTitle">
-    <div class="trust-banner__status">
-      <span class="signal-dot" aria-hidden="true"></span>
-      <span class="eyebrow">PUBLIC BUILD / FREE</span>
-    </div>
-    <div class="trust-banner__message">
-      <strong id="trustTitle" data-i18n="freeNotice">本工具完全免费</strong>
-      <span aria-hidden="true">/</span>
-      <span data-i18n="fraudNotice">如果你付费购买，说明你被骗了。</span>
-    </div>
-  </section>
-
-  <section class="hero" aria-labelledby="heroTitle">
-    <div class="hero__intro">
-      <p class="eyebrow" data-i18n="heroEyebrow">DESTINY 2 / ARMOR 3.0</p>
-      <h1 id="heroTitle" data-i18n="heroTitle">设定属性目标，快速规划配装方案</h1>
-      <p class="hero__lead" data-i18n="heroLead">结合已有护甲信息计算出最合理的配装方案与刷装规划。</p>
-
-    </div>
-
-    <div class="route-selector" aria-labelledby="routeTitle">
-      <div class="route-selector__head">
-        <span class="eyebrow">ROUTE SELECT</span>
-        <h2 id="routeTitle" data-i18n="routeTitle">选择使用方式</h2>
+    <div class="pledge-nav-cell">
+      <div class="free-pledge" role="region" aria-labelledby="trustTitle">
+        <span class="signal-square" aria-hidden="true"></span>
+        <strong id="trustTitle" data-i18n="freeNotice">本工具完全免费</strong>
+        <span class="pledge-sep" aria-hidden="true">/</span>
+        <span class="pledge-warn" data-i18n="fraudNotice">如果你付费购买，说明你被骗了。</span>
       </div>
 
-      <article class="route route--online">
-        <div class="route__heading">
-          <span class="route__number" aria-hidden="true">01</span>
-          <div>
-            <p class="route__label" data-i18n="onlineLabel">推荐 / 在线</p>
-            <h3 data-i18n="onlineTitle">在线使用</h3>
-          </div>
-          <span class="route__state" data-i18n="onlineState">零安装</span>
-        </div>
-        <p data-i18n="onlineDescription">直接进入求解器。支持 Bungie OAuth 登录读取真实库存，也可手动导入 DIM CSV。</p>
-        <div class="route__meta">
-          <span data-i18n="onlineMetaOne">浏览器即开即用</span>
-          <span data-i18n="onlineMetaTwo">数据仅在当前浏览器处理</span>
-        </div>
-        <a class="action action--primary" href="./app/">
-          <span data-i18n="openApp">进入在线求解器</span>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+      <nav class="site-nav" aria-label="页面导航" data-i18n-aria="headerNavLabel">
+        <a class="site-nav__link" href="./guide/" data-i18n="guideLink">使用说明</a>
+        <a class="site-nav__link" href="https://github.com/MIGO-OvO/d2-armor-solver" target="_blank" rel="noopener noreferrer">
+          <span>GitHub</span>
+          <svg class="icon-inline" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.6 13.4V19a1.6 1.6 0 0 1-1.6 1.6H5A1.6 1.6 0 0 1 3.4 19V8A1.6 1.6 0 0 1 5 6.4h5.6M14.4 4h5.6v5.6M20 4l-8.2 8.2"/></svg>
         </a>
-        <a class="text-link" data-development-entry href="./dev/app/">
-          <span data-i18n="openDevelopmentApp">开发测试版 / Preview</span>
-          <span aria-hidden="true">→</span>
+        <a class="site-nav__link site-nav__link--friend" href="https://starside.work/" target="_blank" rel="noopener noreferrer">
+          <span data-i18n="friendSiteName">Destiny 2 中文资料台</span>
+          <svg class="icon-inline" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.6 13.4V19a1.6 1.6 0 0 1-1.6 1.6H5A1.6 1.6 0 0 1 3.4 19V8A1.6 1.6 0 0 1 5 6.4h5.6M14.4 4h5.6v5.6M20 4l-8.2 8.2"/></svg>
         </a>
-      </article>
+      </nav>
+    </div>
 
-      <article class="route route--offline">
-        <div class="route__heading">
-          <span class="route__number" aria-hidden="true">02</span>
-          <div>
-            <p class="route__label" data-i18n="offlineLabel">隐私 / 本地</p>
-            <h3 data-i18n="offlineTitle">下载离线版</h3>
-          </div>
-          <span class="route__state" data-i18n="offlineState">无服务器</span>
+    <div class="language-cell">
+      <label for="portalLanguage" data-i18n="languageLabel">网页语言</label>
+      <select id="portalLanguage">
+        <option value="zh-chs">简体中文</option>
+        <option value="zh-cht">繁體中文</option>
+        <option value="en">English</option>
+      </select>
+    </div>
+  </header>
+
+  <main id="mainContent">
+    <section class="hero-grid" aria-labelledby="heroTitle">
+      <div class="hero-poster">
+        <div class="bauhaus-glyphs" aria-hidden="true">
+          <svg class="glyph glyph--health"><use href="#g-health"/></svg>
+          <svg class="glyph glyph--melee"><use href="#g-melee"/></svg>
+          <svg class="glyph glyph--grenade"><use href="#g-grenade"/></svg>
+          <svg class="glyph glyph--super"><use href="#g-super"/></svg>
+          <svg class="glyph glyph--class"><use href="#g-class"/></svg>
+          <svg class="glyph glyph--weapons"><use href="#g-weapons"/></svg>
         </div>
-        <p data-i18n="offlineDescription">下载 Windows 安装包，安装后从开始菜单启动；需要已安装 WebView2。无需服务器与 CDN，DIM 数据与配装记录 100% 留在本机。</p>
-        <div class="route__actions">
+
+        <h1 id="heroTitle" data-i18n="heroTitle">六维属性整数求解，零废料构造完美配装</h1>
+        <p class="hero-lead" data-i18n="heroLead">将 Armor 3.0 六维目标、碎片、调整模组与护甲套装加成统一建模。全部计算在浏览器或本机完成，零账号、零上传。</p>
+
+        <ul class="capability-list" aria-label="核心能力" data-i18n-aria="capabilitiesLabel">
+          <li>
+            <svg class="cap-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.8 9.5 17.8 19.5 6.8"/></svg>
+            <span data-i18n="capabilityOne">导入 DIM CSV 或通过 Bungie 登录读取库存</span>
+          </li>
+          <li>
+            <svg class="cap-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.8 9.5 17.8 19.5 6.8"/></svg>
+            <span data-i18n="capabilityTwo">计算 5 件护甲、护甲套装加成约束与调整模组</span>
+          </li>
+          <li>
+            <svg class="cap-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.8 9.5 17.8 19.5 6.8"/></svg>
+            <span data-i18n="capabilityThree">明确显示可达性、属性缺口与待刷装备</span>
+          </li>
+        </ul>
+
+        <div class="poster-specs" aria-hidden="true">
+          <span>SOLVER V3.1</span>
+          <span>LOCAL ENGINE</span>
+          <span>ZERO ACCOUNT</span>
+          <span>MIT OPEN SOURCE</span>
+        </div>
+      </div>
+
+      <div class="route-bays" aria-labelledby="routeTitle">
+        <h2 class="sr-only" id="routeTitle" data-i18n="routeTitle">选择使用方式</h2>
+
+        <article class="route route--online">
+          <div class="route__head">
+            <h3 data-i18n="onlineTitle">在线使用</h3>
+            <span class="route__state" data-i18n="onlineState">零安装</span>
+          </div>
+          <p class="route__brief" data-i18n="onlineBrief">Bungie OAuth 实时同步与游戏内直装，或导入 DIM CSV。</p>
+          <a class="action action--primary" href="./app/">
+            <span data-i18n="openApp">进入在线求解器</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+          </a>
+          <a class="text-link" data-development-entry href="./dev/app/">
+            <span data-i18n="openDevelopmentApp">进入开发测试版</span>
+            <svg class="icon-inline" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 7l5 5-5 5"/></svg>
+          </a>
+        </article>
+
+        <article class="route route--offline">
+          <div class="route__head">
+            <h3 data-i18n="offlineTitle">下载离线版</h3>
+            <span class="route__state" data-i18n="offlineState">无服务器</span>
+          </div>
+          <p class="route__brief" data-i18n="offlineBrief">Windows 安装包 · 零外部 CDN · 数据 100% 留在本机。</p>
           <a class="action action--secondary" href="https://github.com/MIGO-OvO/d2-armor-solver/releases/latest/download/d2-armor-solver-windows-x64-setup.exe">
             <span data-i18n="downloadRelease">下载 Windows 离线安装包</span>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14"/></svg>
           </a>
           <a class="text-link" href="https://github.com/MIGO-OvO/d2-armor-solver/actions/workflows/deploy-pages.yml" target="_blank" rel="noopener noreferrer">
             <span data-i18n="actionsBuild">Actions 抢先构建</span>
-            <span aria-hidden="true">↗</span>
+            <svg class="icon-inline" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.6 13.4V19a1.6 1.6 0 0 1-1.6 1.6H5A1.6 1.6 0 0 1 3.4 19V8A1.6 1.6 0 0 1 5 6.4h5.6M14.4 4h5.6v5.6M20 4l-8.2 8.2"/></svg>
           </a>
-        </div>
-      </article>
-    </div>
-
-    <ul class="capability-list" aria-label="核心能力" data-i18n-aria="capabilitiesLabel">
-      <li><span>01</span><strong data-i18n="capabilityOne">导入 DIM CSV 或通过 Bungie 登录读取库存</strong></li>
-      <li><span>02</span><strong data-i18n="capabilityTwo">计算 5 件护甲、护甲套装加成约束与调整模组</strong></li>
-      <li><span>03</span><strong data-i18n="capabilityThree">明确显示可达性、属性缺口与待刷装备</strong></li>
-    </ul>
-  </section>
-
-  <section class="lab-preview" aria-labelledby="previewTitle">
-    <div class="section-heading">
-      <div>
-        <p class="eyebrow">LIVE INTERFACE / v2</p>
-        <h2 id="previewTitle" data-i18n="previewTitle">同一套配装引擎，两种运行方式</h2>
+        </article>
       </div>
-      <p data-i18n="previewDescription">在线版与离线版共享同一套配装引擎与 Armor 3.0 规则，门户只负责帮你选择入口。</p>
-    </div>
+    </section>
 
-    <div class="preview-stage">
-      <ul class="stat-index" data-i18n-aria="statsLabel" aria-label="六维属性">
-        <li class="stat-index__item stat-index__item--health"><img src="./asset/PNG_51px/Health.png" alt=""><span data-i18n="statHealth">生命值</span></li>
-        <li class="stat-index__item stat-index__item--melee"><img src="./asset/PNG_51px/Melee.png" alt=""><span data-i18n="statMelee">近战</span></li>
-        <li class="stat-index__item stat-index__item--grenade"><img src="./asset/PNG_51px/Grenade.png" alt=""><span data-i18n="statGrenade">手雷</span></li>
-        <li class="stat-index__item stat-index__item--super"><img src="./asset/PNG_51px/Super.png" alt=""><span data-i18n="statSuper">超能</span></li>
-        <li class="stat-index__item stat-index__item--class"><img src="./asset/PNG_51px/Class.png" alt=""><span data-i18n="statClass">职业</span></li>
-        <li class="stat-index__item stat-index__item--weapons"><img src="./asset/PNG_51px/Weapons.png" alt=""><span data-i18n="statWeapons">武器</span></li>
-      </ul>
+    <section class="build-matrix" aria-labelledby="demoTitle">
+      <div class="build-rail">
+        <div class="rail-head">
+          <h2 id="demoTitle" data-i18n="demoTitle">S29 真实流派矩阵</h2>
+          <span class="rail-source" data-i18n="demoSource">需求源自 Starside</span>
+        </div>
+        <div class="build-tabs" role="tablist" aria-label="S29 流派预设" data-i18n-aria="demoTabsLabel">
+          <button type="button" class="build-tab is-active" role="tab" aria-selected="true" data-preset="cuirass">
+            <strong data-i18n="presetCuirass">陨星胸甲</strong>
+            <span data-i18n="presetCuirassSub">泰坦 · 电弧 · 突袭/地牢</span>
+          </button>
+          <button type="button" class="build-tab" role="tab" aria-selected="false" data-preset="relativism">
+            <strong data-i18n="presetRelativism">棱镜光剑猎</strong>
+            <span data-i18n="presetRelativismSub">猎人 · 棱镜 · 宗师/终极</span>
+          </button>
+          <button type="button" class="build-tab" role="tab" aria-selected="false" data-preset="assembler">
+            <strong data-i18n="presetAssembler">光焰之井汇编器战靴</strong>
+            <span data-i18n="presetAssemblerSub">术士 · 烈日 · 突袭/地牢</span>
+          </button>
+          <button type="button" class="build-tab" role="tab" aria-selected="false" data-preset="radiant">
+            <strong data-i18n="presetRadiant">光辉跳舞机</strong>
+            <span data-i18n="presetRadiantSub">猎人 · 棱镜 · 突袭/地牢</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="build-allocation">
+        <div class="allocation-head">
+          <div>
+            <h3 id="demoBuildHeading">陨星胸甲</h3>
+            <p id="demoBuildMeta">总属性 500 · 陨星胸甲（胸甲） · 玻璃拱顶 4 件</p>
+          </div>
+          <span class="proof-badge" id="demoProofCode">RULE_FEASIBLE_PROVEN</span>
+        </div>
+
+        <div class="area-strip" id="demoAreaStrip" aria-hidden="true"></div>
+
+        <ul class="stat-cells" data-i18n-aria="statsLabel" aria-label="六维属性">
+          <li class="stat-cell stat-cell--health" data-stat="health">
+            <div class="stat-cell__top">
+              <span class="stat-cell__label"><svg class="glyph"><use href="#g-health"/></svg><span data-i18n="statHealth">生命值</span></span>
+              <span class="stat-cell__target">0+</span>
+            </div>
+            <strong class="stat-cell__val">75</strong>
+          </li>
+          <li class="stat-cell stat-cell--melee" data-stat="melee">
+            <div class="stat-cell__top">
+              <span class="stat-cell__label"><svg class="glyph"><use href="#g-melee"/></svg><span data-i18n="statMelee">近战</span></span>
+              <span class="stat-cell__target">~</span>
+            </div>
+            <strong class="stat-cell__val">25</strong>
+          </li>
+          <li class="stat-cell stat-cell--grenade" data-stat="grenade">
+            <div class="stat-cell__top">
+              <span class="stat-cell__label"><svg class="glyph"><use href="#g-grenade"/></svg><span data-i18n="statGrenade">手雷</span></span>
+              <span class="stat-cell__target">~</span>
+            </div>
+            <strong class="stat-cell__val">25</strong>
+          </li>
+          <li class="stat-cell stat-cell--super" data-stat="super">
+            <div class="stat-cell__top">
+              <span class="stat-cell__label"><svg class="glyph"><use href="#g-super"/></svg><span data-i18n="statSuper">超能</span></span>
+              <span class="stat-cell__target">150+</span>
+            </div>
+            <strong class="stat-cell__val">150</strong>
+          </li>
+          <li class="stat-cell stat-cell--class" data-stat="class">
+            <div class="stat-cell__top">
+              <span class="stat-cell__label"><svg class="glyph"><use href="#g-class"/></svg><span data-i18n="statClass">职业</span></span>
+              <span class="stat-cell__target">~</span>
+            </div>
+            <strong class="stat-cell__val">25</strong>
+          </li>
+          <li class="stat-cell stat-cell--weapons" data-stat="weapons">
+            <div class="stat-cell__top">
+              <span class="stat-cell__label"><svg class="glyph"><use href="#g-weapons"/></svg><span data-i18n="statWeapons">武器</span></span>
+              <span class="stat-cell__target">200</span>
+            </div>
+            <strong class="stat-cell__val">200</strong>
+          </li>
+        </ul>
+
+        <div class="allocation-foot">
+          <span id="demoRuleNote">规则：超能 ≥ 150 · 武器 = 200（Solver V3.1 实算演示）</span>
+          <a href="./app/" data-i18n="demoOpenLink">进入工作台求解</a>
+        </div>
+      </div>
+
+      <div class="build-pieces-col">
+        <div class="pieces-head">
+          <span data-i18n="demoPiecesTitle">五件护甲实算分配</span>
+        </div>
+        <ol class="piece-rows" id="demoPieces" aria-label="五件护甲示例" data-i18n-aria="demoPiecesLabel"></ol>
+      </div>
+    </section>
+
+    <section class="compare-grid" aria-labelledby="matrixTitle">
+      <div class="compare-intro">
+        <h2 id="matrixTitle" data-i18n="matrixTitle">在线使用与本地离线对照</h2>
+        <p data-i18n="matrixDescription">在线版与离线版运行同一套 Solver V3.1 引擎与 Armor 3.0 规则，按使用环境选择入口。</p>
+      </div>
+
+      <div class="compare-col compare-col--online">
+        <div class="compare-col__head">
+          <h3 data-i18n="matrixOnlineTitle">在线网页版</h3>
+          <span class="compare-tag compare-tag--accent" data-i18n="onlineLabel">推荐 / 在线</span>
+        </div>
+        <dl class="compare-specs">
+          <div><dt data-i18n="specInventory">库存来源</dt><dd class="is-good" data-i18n="specOnlineInventory">Bungie OAuth 同步 + DIM CSV</dd></div>
+          <div><dt data-i18n="specEquip">游戏内应用</dt><dd class="is-good" data-i18n="specOnlineEquip">支持预检并直装，或导出 DIM</dd></div>
+          <div><dt data-i18n="specBoundary">数据边界</dt><dd data-i18n="specOnlineBoundary">仅在当前浏览器本地运算，不上传方案</dd></div>
+          <div><dt data-i18n="specSetup">启动方式</dt><dd data-i18n="specOnlineSetup">现代浏览器直接打开，零安装即用</dd></div>
+        </dl>
+      </div>
+
+      <div class="compare-col compare-col--offline">
+        <div class="compare-col__head">
+          <h3 data-i18n="matrixOfflineTitle">Windows 离线桌面版</h3>
+          <span class="compare-tag" data-i18n="offlineLabel">隐私 / 本地</span>
+        </div>
+        <dl class="compare-specs">
+          <div><dt data-i18n="specInventory">库存来源</dt><dd data-i18n="specOfflineInventory">DIM CSV 本地导入，不提供 Bungie 登录</dd></div>
+          <div><dt data-i18n="specNetwork">网络与 CDN</dt><dd class="is-good" data-i18n="specOfflineNetwork">无需服务器与外部 CDN，100% 离线运行</dd></div>
+          <div><dt data-i18n="specRequirement">运行要求</dt><dd data-i18n="specOfflineRequirement">Windows 10/11 x64，需已安装 WebView2</dd></div>
+          <div>
+            <dt data-i18n="specSteps">三步启用</dt>
+            <dd>
+              <ol class="inline-steps">
+                <li><span>1</span><span data-i18n="stepDownload">下载 Windows 安装包</span></li>
+                <li><span>2</span><span data-i18n="stepInstall">双击运行安装程序</span></li>
+                <li><span>3</span><span data-i18n="stepLaunch">从开始菜单启动</span></li>
+              </ol>
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="workbench-section" aria-labelledby="previewTitle">
+      <div class="workbench-head">
+        <div>
+          <h2 id="previewTitle" data-i18n="previewTitle">最新 V3.1 真实应用界面</h2>
+          <p data-i18n="previewDescription">支持从零求解、优化现有配装、可达范围、刷取清单、方案保存与 DIM / Bungie 直装。</p>
+        </div>
+        <div class="shot-tabs" role="tablist" aria-label="界面视图切换" data-i18n-aria="shotTabsLabel">
+          <button type="button" class="shot-tab is-active" role="tab" aria-selected="true" data-shot="result" data-i18n="shotResult">求解结果</button>
+          <button type="button" class="shot-tab" role="tab" aria-selected="false" data-shot="input" data-i18n="shotInput">条件输入</button>
+        </div>
+      </div>
 
       <figure class="interface-shot">
-        <div class="interface-shot__bar" aria-hidden="true">
-          <span></span><span></span><span></span>
-          <b>APP / LOADOUT WORKBENCH</b>
-        </div>
-        <img src="./asset/web-input.png" width="1440" height="1100" decoding="async" alt="命运2 T5配装求解器的目标属性与库存输入界面" data-i18n-alt="screenshotAlt">
+        <img id="workbenchShot" src="./asset/web-result.png" width="1440" height="1000" alt="命运2 T5配装求解器的真实求解结果界面" data-i18n-alt="screenshotAlt">
+        <img hidden src="./asset/web-input.png" width="1440" height="1100" alt="" aria-hidden="true" id="workbenchShotInputRef">
         <figcaption>
-          <span data-i18n="screenshotCaption">真实应用界面</span>
-          <span>1440 × 1100 / STATIC CLIENT</span>
+          <span data-i18n="screenshotCaption">真实 V3.1 工作台截屏</span>
+          <span>SOLVER V3.1 · STATIC CLIENT</span>
         </figcaption>
       </figure>
-    </div>
-  </section>
+    </section>
 
-  <section class="trust-grid" aria-labelledby="trustGridTitle">
-    <div class="section-heading section-heading--compact">
-      <div>
-        <p class="eyebrow">TRUST MODEL</p>
-        <h2 id="trustGridTitle" data-i18n="trustGridTitle">可信，来自可验证的边界</h2>
-      </div>
-    </div>
-
-    <div class="trust-grid__items">
-      <article>
-        <span class="trust-grid__code">LOCAL</span>
+    <section class="trust-row" aria-labelledby="trustGridTitle">
+      <h2 class="sr-only" id="trustGridTitle" data-i18n="trustGridTitle">可信，来自可验证的边界</h2>
+      <article class="trust-cell">
+        <span class="trust-cell__code">LOCAL</span>
         <h3 data-i18n="privacyTitle">数据留在浏览器</h3>
         <p data-i18n="privacyDescription">目标属性、DIM 清单与保存方案不发送到项目服务器；离线版运行时完全不依赖服务器。</p>
       </article>
-      <article>
-        <span class="trust-grid__code">STATIC</span>
+      <article class="trust-cell">
+        <span class="trust-cell__code">STATIC</span>
         <h3 data-i18n="staticTitle">没有后端账户</h3>
         <p data-i18n="staticDescription">应用是静态浏览器程序。在线登录由 Bungie OAuth 完成，项目不建立自己的账号系统。</p>
       </article>
-      <article>
-        <span class="trust-grid__code">OPEN</span>
+      <article class="trust-cell">
+        <span class="trust-cell__code">OPEN</span>
         <h3 data-i18n="openTitle">源码与构建公开</h3>
         <p data-i18n="openDescription">源代码、Release 与每次推送的 Actions 构建记录都可在 GitHub 检查。</p>
       </article>
-    </div>
-  </section>
+    </section>
+  </main>
 
-  <section class="offline-guide" aria-labelledby="offlineGuideTitle">
-    <div class="offline-guide__copy">
-      <p class="eyebrow">OFFLINE PROCEDURE</p>
-      <h2 id="offlineGuideTitle" data-i18n="offlineGuideTitle">三步进入完全离线工作台</h2>
-      <p data-i18n="offlineGuideDescription">适合网络受限、在意隐私，或希望把整个工具随身保存的玩家。</p>
+  <footer class="grid-footer">
+    <div class="grid-footer__brand">
+      <strong data-i18n="footerProduct">命运2 T5配装求解器</strong>
+      <span data-i18n="footerMaintainer">维护者 MIGO-OvO</span>
     </div>
-    <ol class="procedure">
-      <li><span>01</span><strong data-i18n="stepDownload">下载 Windows 安装包</strong></li>
-      <li><span>02</span><strong data-i18n="stepInstall">双击运行安装程序</strong></li>
-      <li><span>03</span><strong data-i18n="stepLaunch">从开始菜单启动</strong></li>
-    </ol>
-  </section>
-</main>
-
-<footer class="site-footer">
-  <div>
-    <strong data-i18n="footerProduct">命运2 T5配装求解器</strong>
-    <span data-i18n="footerMaintainer">维护者 MIGO-OvO</span>
-  </div>
-  <div class="site-footer__credits">
-    <span data-i18n="footerOriginal">致谢原版作者 liheng-Huang</span>
-    <span data-i18n="footerGroup">反馈群 1104108070</span>
-    <a href="https://github.com/MIGO-OvO/d2-armor-solver" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
-  </div>
-</footer>
+    <div class="grid-footer__links">
+      <span data-i18n="footerOriginal">致谢原版作者 liheng-Huang</span>
+      <span data-i18n="footerGroup">反馈群 1104108070</span>
+      <a href="./guide/" data-i18n="guideLink">使用说明</a>
+      <a href="https://starside.work/" target="_blank" rel="noopener noreferrer" data-i18n="friendSiteName">Destiny 2 中文资料台</a>
+      <a href="https://github.com/MIGO-OvO/d2-armor-solver" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </div>
+  </footer>
+</div>
 
 <p class="sr-only" id="portalStatus" role="status" aria-live="polite" aria-atomic="true"></p>
 <script type="module" src="./src/portal.mjs"></script>
