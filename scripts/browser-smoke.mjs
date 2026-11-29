@@ -3163,10 +3163,10 @@ async function checkInformationArchitecture(browser) {
     assert.equal(await guide.evaluate(() => window.opener === null), true);
     await guide.close();
 
-    // (3) Advanced constraints are one collapsed summary line by default, and
-    // "how do I import" is a help affordance rather than a permanent paragraph.
-    assert.equal(await page.locator("#advancedConstraints").getAttribute("open"), null,
-      "advanced constraints must be collapsed by default");
+    // (3) The Bauhaus three-column constraint grid is visible by default, and
+    // "how do I import" stays a compact help link rather than a paragraph.
+    assert.notEqual(await page.locator("#advancedConstraints").getAttribute("open"), null,
+      "constraint grid must be visible by default");
     assert.match(await page.locator("#advancedConstraintsSummary").innerText(), /未设置|未設定|Not set/);
     assert.equal(await page.locator('#dimImportGuideLink').getAttribute('href'), '../guide/#dim-import');
 
@@ -3175,7 +3175,7 @@ async function checkInformationArchitecture(browser) {
     assert.equal(await page.locator("#upgradeBuildEditor .upgrade-piece-row").count(), 5);
     assert.equal(await page.locator("#upgradeBuildEditor .upgrade-piece-row[open]").count(), 0,
       "five collapsed summaries by default");
-    await page.locator("#advancedConstraints > summary").click();
+    await openAdvancedConstraints(page);
     await page.locator("#setReqMode").selectOption("set2");
     const summary = await page.locator("#advancedConstraintsSummary").innerText();
     assert.match(summary, /套装|套裝|Set/, `the collapsed summary must name the set: ${summary}`);
@@ -3481,13 +3481,11 @@ async function checkWorkspaceLayout(browser) {
       );
       await assertNoOverflow(`${width}px result workspace`);
 
-      // (3) The six-stat readouts stay on one row once there is room for six:
-      // the optimize result's stat comparison and the six target inputs.
-      // Measured as geometry — Blink may serialise the track list as
-      // `repeat(6, …)`, which does not split into six tokens.
-      for (const [selector, label] of [
-        [".upgrade-stat-comparison", "the result stat comparison"],
-        ["#targetGrid", "the six target inputs"],
+      // (3) The result stat comparison keeps six-up layout on wide screens,
+      // while the Bauhaus target matrix uses a balanced 3x2 grid.
+      for (const [selector, label, expectedRows, expectedTracks] of [
+        [".upgrade-stat-comparison", "the result stat comparison", 1, 6],
+        ["#targetGrid", "the six target inputs", 2, 3],
       ]) {
         const grid = await page.locator(selector).first().evaluate(element => {
           const cells = [...element.children];
@@ -3500,8 +3498,8 @@ async function checkWorkspaceLayout(browser) {
           };
         });
         assert.equal(grid.cells, 6, `${label} must render six cells at ${width}px`);
-        assert.equal(grid.rows, 1, `${label} must be a single row at ${width}px`);
-        assert.equal(grid.tracks, 6, `${label} must keep six columns at ${width}px`);
+        assert.equal(grid.rows, expectedRows, `${label} must use ${expectedRows} row(s) at ${width}px`);
+        assert.equal(grid.tracks, expectedTracks, `${label} must keep ${expectedTracks} columns at ${width}px`);
       }
     }
 
@@ -3837,10 +3835,11 @@ try {
     "+5/-5-only preference should clear an active +3 selection",
   );
   assert.ok(
-    parseFloat(await page.locator("#compCard").evaluate(
-      element => getComputedStyle(element).borderTopLeftRadius,
-    )) > 0,
-    "the result summary should render as a complete card",
+    await page.locator("#compCard").evaluate(element => {
+      const style = getComputedStyle(element);
+      return parseFloat(style.borderBottomWidth) >= 1 && element.getBoundingClientRect().height > 0;
+    }),
+    "the result summary should render as an architectural comparison band",
   );
   assert.ok(
     (await page.evaluate(() => window.__armorWorkerUrls))

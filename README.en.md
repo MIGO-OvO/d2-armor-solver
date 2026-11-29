@@ -217,14 +217,9 @@ This documentation update does not change the authentication implementation.
 
 ## Version and technical documentation
 
-The current source version is **v3.1.4**. Building on the v3.1.3 macro-equivalence planner and recent Bungie/CSV
-consistency fixes, this release delivers a unified **Bauhaus V3** UI/UX redesign across both the web workbench
-and the offline Tauri desktop app (zero-radius architectural geometry, `>= 14px` readable typography floor,
-native inline SVG iconography, spacious 3×2 stat steppers with a live budget proportion strip, and a calmer
-dual-column results workspace). The Windows desktop edition also gains a frameless custom Bauhaus titlebar and
-automatic background version checking, download progress, and SHA-256 verified updates from GitHub Releases.
+The current source version is **v3.1.5**. Building on v3.1.4, this release completes the true **Bauhaus V3 DOM skeleton and structural layout rebuild** across both the web workbench and the offline Tauri desktop app — matching the approved single-row Bauhaus topbar, Band 1 flat 3-column constraints grid (Class | Exotic | Set), Band 2 Fragment reset strip + Area Strip + 3×2 Target Matrix + horizontal mod stepper bar, Band 3 split amber Solve control bay, and Band 4 full-bleed dual-column results table — alongside the frameless custom desktop titlebar and GitHub Release background updater.
 
-- [v3.1.4 release notes](docs/release-notes-v3.1.4.md) · [v3.1.3 release notes](docs/release-notes-v3.1.3.md) · [All releases](https://github.com/MIGO-OvO/d2-armor-solver/releases)
+- [v3.1.5 release notes](docs/release-notes-v3.1.5.md) · [v3.1.4 release notes](docs/release-notes-v3.1.4.md) · [v3.1.3 release notes](docs/release-notes-v3.1.3.md) · [All releases](https://github.com/MIGO-OvO/d2-armor-solver/releases)
 - [V3.1 optimization and methodology](docs/solver-v31-optimization.md) · [Raw benchmarks](docs/benchmarks/solver-v31.json)
 - [Algorithm optimizations](docs/algorithm-optimization.md) · [Parallel inventory validation](docs/parallel-inventory-validation.md)
 

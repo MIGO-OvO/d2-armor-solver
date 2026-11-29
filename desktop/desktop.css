@@ -338,7 +338,7 @@ body {
 
 .desktop-solver > .container {
   max-width: 1520px;
-  padding: 20px 28px 32px;
+  padding: 0;
   margin: 0 auto;
   background: #111215;
   border-left: 1px solid #262933;
@@ -358,12 +358,8 @@ body {
 }
 
 .desktop-solver .card {
-  padding: 20px;
-  margin-bottom: 18px;
-}
-
-.desktop-solver .card h2 {
-  font-size: 1.125rem;
+  padding: 0;
+  margin-bottom: 0;
 }
 
 .desktop-solver .workspace-grid {
@@ -371,32 +367,33 @@ body {
   grid-template-columns: minmax(0, 1fr);
 }
 
-.desktop-solver .card--fragments .input-grid {
+.desktop-solver .card--fragments .input-grid.bh-frag-grid {
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 10px;
 }
 
-.desktop-solver #targetGrid {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+.desktop-solver #targetGrid.target-matrix {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 0 !important;
+}
+
+.desktop-solver .cmd-bar.bh-cmd-bar {
+  margin: 0;
+  grid-template-columns: minmax(0, 1fr) 25.5rem;
 }
 
 .desktop-solver #comparisonGrid {
   grid-template-columns: repeat(6, minmax(0, 1fr));
 }
 
-.desktop-solver .cmd-bar {
-  margin: 0 0 18px;
-}
-
 /* Keep sticky plan-browser bounded inside desktop scrollport (44px titlebar + 32px statusbar) */
 .desktop-solver .plan-browser {
-  --plan-list-cap: min(calc(100vh - var(--cmd-bar-offset) - 316px), 560px);
-  --plan-list-cap: min(calc(100dvh - var(--cmd-bar-offset) - 316px), 560px);
+  --plan-list-cap: min(calc(100vh - var(--cmd-bar-offset) - 340px), 520px);
+  --plan-list-cap: min(calc(100dvh - var(--cmd-bar-offset) - 340px), 520px);
 }
 
 .desktop-solver .footer {
-  margin-top: 20px;
+  margin-top: 0;
   font-size: .875rem;
 }
 
@@ -423,26 +420,53 @@ body {
   font-size: .875rem;
 }
 
+@media (max-width: 1239px) {
+  .desktop-solver .advanced-constraints-body.bh-constraints-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .desktop-solver .bh-constraint-cell {
+    border-right: 0 !important;
+    border-bottom: 1px solid #262933 !important;
+  }
+  .desktop-solver .bh-constraint-cell:last-child {
+    border-bottom: 0 !important;
+  }
+  .desktop-solver .cmd-bar.bh-cmd-bar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .desktop-solver .bh-cmd-left {
+    border-right: 0;
+    border-bottom: 1px solid #262933;
+  }
+}
+
 @media (max-width: 1099px) {
-  :root { --desktop-sidebar: 188px; }
-  .desktop-solver > .container { padding: 16px 18px 24px; }
-  .desktop-solver .card { padding: 16px; }
-  .desktop-solver .card--fragments .input-grid,
+  :root { --desktop-sidebar: 192px; }
+  .desktop-solver .card--fragments .input-grid.bh-frag-grid,
   .desktop-solver .comparison {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .desktop-solver .upgrade-import-panel { padding: 16px; }
-  .desktop-solver .armor-source-head { grid-template-columns: minmax(0, 1fr); align-items: start; gap: 12px; }
+  .desktop-solver .armor-source-head.bh-band-head { grid-template-columns: minmax(0, 1fr); align-items: start; gap: 12px; }
   .desktop-solver .armor-source-actions { justify-content: flex-start; }
-  .desktop-solver .armor-filter-toolbar,
-  .desktop-solver .set-requirement-head,
-  .desktop-solver .exotic-settings-grid { grid-template-columns: minmax(0, 1fr); }
+  .desktop-solver .armor-filter-toolbar { grid-template-columns: minmax(0, 1fr); }
   .desktop-solver .armor-filter-toolbar .upgrade-import-actions { margin-left: 0; flex-wrap: wrap; }
 }
 
 @media (max-width: 959px) {
-  .desktop-solver #targetGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .desktop-solver #targetGrid.target-matrix {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .desktop-solver .target-stat-group:nth-child(3n) {
+    border-right: 1px solid #262933 !important;
+  }
+  .desktop-solver .target-stat-group:nth-child(2n) {
+    border-right: 0 !important;
+  }
+  .desktop-solver .target-stat-group:nth-child(n + 4) {
+    border-bottom: 1px solid #262933 !important;
+  }
+  .desktop-solver .target-stat-group:nth-child(n + 5) {
+    border-bottom: 0 !important;
   }
   .desktop-privacy,
   .desktop-offline {
