@@ -3,13 +3,23 @@
   "identifier": "main",
   "description": "Only the main local window may open supported external links. No filesystem or shell access.",
   "windows": ["main"],
-  "permissions": [{
-    "identifier": "opener:allow-open-url",
-    "allow": [
-      { "url": "https://app.destinyitemmanager.com/*" },
-      { "url": "https://www.light.gg/*" },
-      { "url": "https://github.com/*" },
-      { "url": "https://space.bilibili.com/*" }
-    ]
-  }]
+  "permissions": [
+    "core:event:default",
+    "core:window:allow-start-dragging",
+    "core:window:allow-minimize",
+    "core:window:allow-toggle-maximize",
+    "core:window:allow-maximize",
+    "core:window:allow-unmaximize",
+    "core:window:allow-is-maximized",
+    "core:window:allow-close",
+    {
+      "identifier": "opener:allow-open-url",
+      "allow": [
+        { "url": "https://app.destinyitemmanager.com/*" },
+        { "url": "https://www.light.gg/*" },
+        { "url": "https://github.com/*" },
+        { "url": "https://space.bilibili.com/*" }
+      ]
+    }
+  ]
 }

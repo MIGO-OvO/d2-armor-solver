@@ -197,14 +197,9 @@ GitHub Secrets 只能保护构建前的值，不能让已发布的浏览器代�
 
 ## 版本与技术文档
 
-当前源码版本为 **v3.1.3**：v3.1.2 已撤回工作台卡片的运行时重排，恢复 `app/index.html` 中固定的输入顺序。
-本版为库存规划器引入**宏观等价匹配（plan macro equivalence）**：理论见证不再只按精确槽位排列比对，
-而是把框架 archetype、第三属性、方向性 Tuning 与 Armor Mod 视为可重新配对、可重新落位的 multiset，
-在异域槽位身份、职业金 perk、source 绑定件、职业、套装要求与真实 Tuning 能力等硬约束下重建实际方案。
-匹配分三层：精确模板快路径 → 带独立预算的穷尽宏观等价匹配 → 有界残差重解；每个最终方案都重新 seal
-并重新出证，源见证永不改写，被预算截断的搜索只标记为 provisional 而不是最终待刷清单。
+当前源码版本为 **v3.1.4**：在保留全部求解算法与约束边界的前提下，完成 Web 工作台与离线桌面端工作台的 **Bauhaus V3** 视觉与交互重构（统一 `0px` 直角架构、全界面可读字号保底、纯原生 SVG 图标、3×2 目标步进矩阵与实时预算比例条、醒目的高级约束入口），同步最近算法层与 Bungie/CSV 一致性修复到本地桌面端，并为桌面版新增无边框自定义 Bauhaus 标题栏及基于 GitHub Releases 的后台自动检查、下载与静默安装更新能力。
 
-- [v3.1.3 发布说明](docs/release-notes-v3.1.3.md) · [全部 Release](https://github.com/MIGO-OvO/d2-armor-solver/releases)
+- [v3.1.4 发布说明](docs/release-notes-v3.1.4.md) · [v3.1.3 发布说明](docs/release-notes-v3.1.3.md) · [全部 Release](https://github.com/MIGO-OvO/d2-armor-solver/releases)
 - [V3.1 优化与测量方法](docs/solver-v31-optimization.md) · [原始基准数据](docs/benchmarks/solver-v31.json)
 - [算法优化说明](docs/algorithm-optimization.zh-CN.md) · [并行库存验证](docs/parallel-inventory-validation.md)
 

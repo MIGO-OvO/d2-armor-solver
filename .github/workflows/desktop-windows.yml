@@ -47,11 +47,14 @@ jobs:
           $installer = Get-ChildItem 'src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*-setup.exe'
           if (@($installer).Count -ne 1) { throw 'Expected exactly one desktop installer' }
           New-Item -ItemType Directory -Path desktop-release -Force | Out-Null
-          Copy-Item -LiteralPath $installer.FullName -Destination desktop-release/d2-armor-solver-windows-x64-setup.exe
+          $dest = 'desktop-release/d2-armor-solver-windows-x64-setup.exe'
+          Copy-Item -LiteralPath $installer.FullName -Destination $dest
+          $hash = (Get-FileHash -LiteralPath $dest -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  d2-armor-solver-windows-x64-setup.exe" | Out-File -FilePath 'desktop-release/SHA256SUMS.txt' -Encoding ascii
       - uses: actions/upload-artifact@v5
         with:
           name: d2-armor-solver-windows-x64
-          path: desktop-release/d2-armor-solver-windows-x64-setup.exe
+          path: desktop-release/
           if-no-files-found: error
           retention-days: 14
 
@@ -71,4 +74,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           RELEASE_TAG: ${{ github.event.release.tag_name }}
-        run: gh release upload "$RELEASE_TAG" desktop-release/d2-armor-solver-windows-x64-setup.exe --clobber
+        run: gh release upload "$RELEASE_TAG" desktop-release/d2-armor-solver-windows-x64-setup.exe desktop-release/SHA256SUMS.txt --clobber

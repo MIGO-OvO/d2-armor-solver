@@ -332,12 +332,19 @@ function getStatInputHTML(prefix, stat, val) {
             onchange="updateUpgradeRequiredStat('${stat}',this.checked)"><span class="required-label-long">${t('upgradeRequiredStat')}</span><span class="required-label-short">${t('upgradeRequiredStatShort')}</span>
         </label>
       </div>
-      <input type="number" id="${prefix}_${stat}" value="${val||0}" aria-describedby="rangeHint_${stat}"
-        inputmode="numeric" min="0" max="200" aria-label="${STAT_LABELS[stat]}"
-        style="border-color:${(val||0)!==0?STAT_COLORS[stat]:'var(--border)'}">
-      <input type="number" id="targetMax_${stat}" value="0" class="range-max-input"${fuzzy !== 'range' ? ' hidden' : ''}
-        inputmode="numeric" min="0" max="200" aria-label="${STAT_LABELS[stat]} ${l('上限', '上限', 'max')}"
-        placeholder="${l('上限', '上限', 'max')}">
+      <div class="target-value-row${fuzzy === 'range' ? ' is-range' : ''}">
+        <button type="button" class="target-step-btn" onclick="adjustTargetStat('${stat}',-5)" aria-label="${STAT_LABELS[stat]} -5" title="-5">${icon('minus', { size: 'sm' })}</button>
+        <div class="target-value-inputs">
+          <input type="number" id="${prefix}_${stat}" value="${val||0}" aria-describedby="rangeHint_${stat}"
+            inputmode="numeric" min="0" max="200" aria-label="${STAT_LABELS[stat]}"
+            style="border-color:${(val||0)!==0?STAT_COLORS[stat]:'var(--border)'}">
+          <span class="target-range-sep" id="targetRangeSep_${stat}" aria-hidden="true"${fuzzy !== 'range' ? ' hidden' : ''}>–</span>
+          <input type="number" id="targetMax_${stat}" value="0" class="range-max-input"${fuzzy !== 'range' ? ' hidden' : ''}
+            inputmode="numeric" min="0" max="200" aria-label="${STAT_LABELS[stat]} ${l('上限', '上限', 'max')}"
+            placeholder="${l('上限', '上限', 'max')}">
+        </div>
+        <button type="button" class="target-step-btn" onclick="adjustTargetStat('${stat}',5)" aria-label="${STAT_LABELS[stat]} +5" title="+5">${icon('plus', { size: 'sm' })}</button>
+      </div>
       <div class="stat-range-hint" id="rangeHint_${stat}" aria-live="polite"></div>
       <div class="stat-mode-controls" role="group" aria-label="${STAT_LABELS[stat]} ${l('优先级与规则', '優先級與規則', 'priority and rule')}">
         <label class="stat-mode-control" for="priorityBadge_${stat}">
@@ -388,6 +395,7 @@ function setStatPriority(stat, value) {
 function syncStatModeUI(stat) {
   const badge = document.getElementById('fuzzyBadge_' + stat);
   const maxInput = document.getElementById('targetMax_' + stat);
+  const rangeSep = document.getElementById('targetRangeSep_' + stat);
   const mode = statFuzzyMode[stat] || '=';
   if (badge) {
     badge.value = mode;
@@ -397,7 +405,25 @@ function syncStatModeUI(stat) {
     badge.title = title;
     badge.setAttribute('aria-label', `${STAT_LABELS[stat]} ${title}`);
   }
-  if (maxInput) maxInput.hidden = mode !== 'range';
+  if (maxInput) {
+    maxInput.hidden = mode !== 'range';
+    maxInput.closest('.target-value-row')?.classList.toggle('is-range', mode === 'range');
+  }
+  if (rangeSep) rangeSep.hidden = mode !== 'range';
+}
+
+function adjustTargetStat(stat, delta) {
+  const input = document.getElementById('target_' + stat);
+  if (!input || !STATS.includes(stat)) return;
+  const current = parseInt(input.value, 10) || 0;
+  const next = Math.max(0, Math.min(200, current + delta));
+  input.value = String(next);
+  input.style.borderColor = next !== 0 ? STAT_COLORS[stat] : 'var(--border)';
+  stopSearches();
+  updateBudget();
+  scheduleRealtimeRanges();
+  saveCurrentDraft();
+  saveUpgradeDraft();
 }
 
 function cycleFuzzyMode(stat) {
@@ -542,6 +568,23 @@ function updateBudget() {
 
   // Compute armor needed vs budget (with fragments factored in)
   const { targetSum, armorNeeded, diff } = getTargetBudgetUsage(budget);
+  const stripEl = document.getElementById('budgetAreaStrip');
+  if (stripEl) {
+    const totalScale = Math.max(budget, armorNeeded, 1);
+    const segs = STATS.map(stat => {
+      const target = getVal('target_' + stat);
+      const fragment = getFragVal(stat);
+      const need = target === 0 ? 0 : Math.max(0, target - fragment);
+      if (need <= 0) return '';
+      return `<div class="area-seg" style="flex:${need} 1 0;background:${STAT_COLORS[stat]};">${need >= 35 ? need : ''}</div>`;
+    });
+    const free = Math.max(0, totalScale - armorNeeded);
+    if (free > 0) {
+      segs.push(`<div class="area-seg is-free" style="flex:${free} 1 0;">${free >= 35 ? `+${free}` : ''}</div>`);
+    }
+    stripEl.innerHTML = segs.join('');
+    stripEl.classList.toggle('is-over', diff > 0);
+  }
   const sumEl = document.getElementById('targetSumDisplay');
   if (targetSum > 0) {
     const balancePlan = diff === 0 ? null : getBalancedTargetPlan(budget);
@@ -2649,6 +2692,7 @@ function renderUpgradeImportPanel() {
     </div>
     <details class="advanced-constraints" id="advancedConstraints" data-disclosure-key="advanced-constraints">
       <summary>
+        ${icon('sliders', { size: 'sm' })}
         <span class="advanced-constraints-title">${l("高级约束", "進階限制", "Advanced constraints")}</span>
         <span class="advanced-constraints-value" id="advancedConstraintsSummary"></span>
       </summary>
@@ -8033,6 +8077,7 @@ Object.assign(window, {
   setStatPriority,
   setStatRule,
   adjFragment,
+  adjustTargetStat,
   adjPlus3,
   analyzeArmorUpgrades,
   addManualOwnedArmor,
