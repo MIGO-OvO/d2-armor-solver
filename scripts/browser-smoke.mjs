@@ -1640,7 +1640,7 @@ async function checkBungieAuthFlow(browser) {
     assert.equal(await mode.isChecked(), true);
     assert.equal(await mode.evaluate(el => el === document.activeElement), true);
     assert.equal(await page.evaluate(() => window.exoticModeChanges), 3);
-    await page.locator('#exoticSettingsBody p').click();
+    await page.locator('#exoticFrameworkSummary').click();
     assert.equal(await mode.isChecked(), true, 'settings body must not toggle mode');
     await mode.uncheck();
 
@@ -1771,7 +1771,7 @@ async function checkBungieAuthFlow(browser) {
       await equipButton.isEnabled(),
       true,
       "a five-instance Bungie solution that passes preflight should be directly equippable: " +
-        await page.locator(".bungie-equip-hint").innerText(),
+        ((await page.locator(".bungie-equip-hint").count()) ? await page.locator(".bungie-equip-hint").innerText() : "(no warning)"),
     );
     await checkResultRefinement(page);
     await captureRefinedResult(page, 'results-refined-owned');

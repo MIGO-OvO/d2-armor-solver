@@ -217,9 +217,12 @@ This documentation update does not change the authentication implementation.
 
 ## Version and technical documentation
 
-The current source version is **v3.1.5**. Building on v3.1.4, this release completes the true **Bauhaus V3 DOM skeleton and structural layout rebuild** across both the web workbench and the offline Tauri desktop app — matching the approved single-row Bauhaus topbar, Band 1 flat 3-column constraints grid (Class | Exotic | Set), Band 2 Fragment reset strip + Area Strip + 3×2 Target Matrix + horizontal mod stepper bar, Band 3 split amber Solve control bay, and Band 4 full-bleed dual-column results table — alongside the frameless custom desktop titlebar and GitHub Release background updater.
+The current source version is **v3.1.6**. Building on the Bauhaus V3 structural rebuild in v3.1.5, this release fixes
+full-width workspace centering and responsive scaling on large/ultrawide displays across both Web and Desktop, and
+cleans out repetitive small explanatory prose in favor of clean self-evident controls while keeping the frameless
+custom desktop titlebar and GitHub Release background updater.
 
-- [v3.1.5 release notes](docs/release-notes-v3.1.5.md) · [v3.1.4 release notes](docs/release-notes-v3.1.4.md) · [v3.1.3 release notes](docs/release-notes-v3.1.3.md) · [All releases](https://github.com/MIGO-OvO/d2-armor-solver/releases)
+- [v3.1.6 release notes](docs/release-notes-v3.1.6.md) · [v3.1.5 release notes](docs/release-notes-v3.1.5.md) · [v3.1.4 release notes](docs/release-notes-v3.1.4.md) · [All releases](https://github.com/MIGO-OvO/d2-armor-solver/releases)
 - [V3.1 optimization and methodology](docs/solver-v31-optimization.md) · [Raw benchmarks](docs/benchmarks/solver-v31.json)
 - [Algorithm optimizations](docs/algorithm-optimization.md) · [Parallel inventory validation](docs/parallel-inventory-validation.md)
 

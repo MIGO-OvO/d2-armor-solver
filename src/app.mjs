@@ -176,10 +176,12 @@ function renderSearchControls() {
   });
   select.value = searchProfile;
   document.getElementById('cancelSearch').textContent = l('停止搜索','停止搜尋','Stop search');
-  document.getElementById('searchProfileHelp').textContent = searchProfile === 'deep'
+  const helpText = searchProfile === 'deep'
     ? l('每项搜索预算 120 秒，扩大搜索并尝试证明。可随时停止；搜索未完成不代表无解。','每項搜尋預算 120 秒，擴大搜尋並嘗試證明。可隨時停止；搜尋未完成不代表無解。','120-second budget per search; wider search and proof attempts. Stop at any time; an incomplete search does not mean impossible.')
     : searchProfile === 'fast' ? l('理论配装优先找一个达标方案，最多搜索约 3 秒；其他搜索通常为 200 ms。可随时停止。','理論配裝優先找一個達標方案，最多搜尋約 3 秒；其他搜尋通常為 200 ms。可隨時停止。','Theory search seeks one qualifying loadout for up to about 3 seconds; other searches normally use 200 ms. Stop at any time.')
       : l('先显示已验证结果，再继续搜索至 3 秒。','先顯示已驗證結果，再繼續搜尋至 3 秒。','Show verified results first, then continue searching for up to 3 seconds.');
+  document.getElementById('searchProfileHelp').textContent = helpText;
+  select.title = helpText;
   syncCommandBarLabels();
 }
 function stopSearches() {
@@ -2742,17 +2744,19 @@ function renderUpgradeImportPanel() {
   classHost.innerHTML = `
     <div class="bh-constraint-head">
       <h4 class="constraint-panel-title" id="classConstraintTitle">${l("职业约束", "職業限制", "Class constraint")}</h4>
-      <span class="bh-constraint-badge" id="classConstraintBadge">${escapeHtml(activeClassLabel)} · ${effectiveCount} ${l("件", "件", "pc")}</span>
+      <div class="bh-class-head-right">
+        <span class="bh-constraint-badge" id="classConstraintBadge">${escapeHtml(activeClassLabel)} · ${effectiveCount} ${l("件", "件", "pc")}</span>
+        <label class="import-class-select">
+          <span class="sr-only">${l("职业筛选", "職業篩選", "Class")}</span>
+          <select id="importClass" aria-label="${l("职业筛选", "職業篩選", "Class")}" onchange="updateImportOptions()">${classOptions}</select>
+        </label>
+      </div>
     </div>
     <div class="bh-class-tabs" role="group" aria-label="${l("快速选择职业", "快速選擇職業", "Quick class filter")}">
       ${classList.map(([value, label]) => `
         <button type="button" class="bh-class-btn${importClassFilter === value ? " is-active" : ""}" data-class-btn="${value}" aria-pressed="${importClassFilter === value}" onclick="selectImportClass('${value}')">${label}</button>
       `).join("")}
     </div>
-    <label class="import-class-select bh-field">
-      <span>${l("职业筛选", "職業篩選", "Class")}</span>
-      <select id="importClass" onchange="updateImportOptions()">${classOptions}</select>
-    </label>
   `;
   exoticHost.innerHTML = `
     <div class="bh-constraint-head">
@@ -6381,7 +6385,7 @@ function renderInventoryBungieEquip(entry, index) {
       <button type="button" class="btn" onclick="equipInventorySolution(${index},'equip')" ${canInspect ? '' : 'disabled'}>${l(`仅穿戴已有 ${ownedCount} 件`, `僅穿著已有 ${ownedCount} 件`, `Equip ${ownedCount} owned pieces only`)}</button>
       <button type="button" class="btn" onclick="equipInventorySolution(${index},'collect')" ${canInspect ? '' : 'disabled'}>${l(`仅收集已有 ${ownedCount} 件`, `僅收集已有 ${ownedCount} 件`, `Collect ${ownedCount} owned pieces only`)}</button>
     </div>
-    <p class="bungie-equip-hint">${escapeHtml(equipState.reason || l('执行前会同步库存并列出移动路径、备用件与额外整理。模组条件不会阻止单独收集或穿戴。', '執行前會同步庫存並列出移動路徑、備用件與額外整理。模組條件不會阻止單獨收集或穿著。', 'Review routes, spare armor and extra transfers against a fresh inventory. Mod requirements do not block collect/equip-only actions.'))}</p>
+    ${equipState.reason ? `<p class="bungie-equip-hint">${escapeHtml(equipState.reason)}</p>` : ''}
     <div id="bungieEquipStatus" class="bungie-equip-status" aria-live="polite"></div>
   </section>`;
 }
