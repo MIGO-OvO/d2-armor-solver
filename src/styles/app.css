@@ -6507,3 +6507,660 @@ body.has-overlay { overflow: hidden; }
   .plan-chip,
   .plan-sort select { min-height: var(--touch-target); }
 }
+
+/* ============================================================
+   Bauhaus V3 Architectural Sheet (v3.1.4)
+   Zero-radius geometry, calm tonal surfaces (#16181e / #1a1d25),
+   >= 14px readability floor, inline SVG precision icons,
+   and structured 3x2 target matrix + dual-column result workspace.
+   ============================================================ */
+:root {
+  color-scheme: dark;
+  --bg: #0c0d10;
+  --sheet: #111215;
+  --surface: #16181e;
+  --surface-quiet: #16181e;
+  --surface-raised: #1a1d25;
+  --card: #16181e;
+  --card-strong: #1a1d25;
+  --control: #1a1d25;
+  --control-hover: #222631;
+  --border: #262933;
+  --border-subtle: #262933;
+  --border-strong: #393e4d;
+  --text: #f4f2ec;
+  --text-soft: #d2d0c9;
+  --text-dim: #a7a8b3;
+  --accent: #f4b53d;
+  --accent-strong: #ffc757;
+  --accent-ink: #111215;
+  --health: #ff7373;
+  --melee: #63bff7;
+  --grenade: #62fca1;
+  --super: #ffe66d;
+  --class: #ce85f7;
+  --weapons: #f4b53d;
+  --success: #6ce0a2;
+  --warning: #f4b53d;
+  --focus: #f4b53d;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --shadow-inset: none;
+  --type-label: .875rem;
+  --type-meta: .875rem;
+}
+
+html, body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+body:not(:has(.desktop-app)) .container {
+  max-width: 1520px;
+  padding: 20px 28px 56px;
+  background: var(--sheet);
+  border-left: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+}
+
+/* Sharp zero-radius architectural geometry */
+.card,
+.inventory-import-card,
+.upgrade-import-panel,
+.upgrade-build-card,
+.solver-mode-switch,
+.solver-mode-switch button,
+.notice,
+.cmd-bar,
+.btn,
+.btn-solve,
+.btn-link,
+.icon-btn,
+.header-action,
+.header-action-count,
+.page-title-friend,
+.language-switcher,
+.language-switcher select,
+.target-stat-group,
+.target-value-row,
+.target-step-btn,
+.stat-mode-control,
+.fragment-stepper,
+.fragment-stepper .icon-btn,
+.exotic-settings,
+.plus3-panel,
+.plus3-count,
+.input-group input,
+.input-group select,
+select,
+input,
+.inventory-strip,
+.inventory-results-workspace,
+.plan-browser,
+.plan-chip,
+.plan-sort select,
+.inventory-result-option,
+.inventory-result-panel,
+.inventory-result-piece,
+.owned-armor-badge,
+.upgrade-set-badge,
+.upgrade-hero,
+.upgrade-piece-row,
+.upgrade-step-card,
+.side-drawer,
+.modal-card,
+.toast,
+.toast-action,
+.msg,
+.range-panel,
+.range-item,
+.range-advice,
+.constraint-panel,
+.set-preview-card,
+.bungie-sync-button,
+.bungie-account-menu > summary,
+.bungie-account-popover,
+.bungie-loadout-card,
+.minimum-details,
+.area-strip,
+.budget-balance {
+  border-radius: 0 !important;
+  box-shadow: none;
+}
+
+/* Header & Free Notice */
+.header {
+  padding: 6px 0 22px;
+  border-bottom: 1px solid var(--border);
+}
+
+.header h1 {
+  font-size: 2rem;
+  font-weight: 850;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.header .subtitle {
+  margin-top: 8px;
+  font-size: .9375rem;
+  color: var(--text-dim);
+}
+
+.header-action,
+.page-title-friend,
+.language-switcher {
+  border: 1px solid var(--border);
+  background: var(--control);
+  color: var(--text-soft);
+  font-size: .875rem;
+  font-weight: 650;
+  min-height: 2.35rem;
+}
+
+.header-action:hover,
+.page-title-friend:hover {
+  border-color: var(--border-strong);
+  background: var(--control-hover);
+  color: var(--text);
+}
+
+.header-action-count {
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 800;
+  font-size: .875rem;
+}
+
+.notice.notice--free {
+  margin-top: 14px;
+  margin-bottom: 14px;
+  padding: 7px 16px;
+  line-height: 1.45;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: .875rem;
+}
+
+/* Primary Mode Tabs */
+.solver-mode-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  padding: 0;
+  margin-bottom: 16px;
+  border: 1px solid var(--border);
+  background: var(--sheet);
+}
+
+.solver-mode-switch button {
+  min-height: 3.1rem;
+  border: 0;
+  border-right: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.solver-mode-switch button:last-child { border-right: 0; }
+.solver-mode-switch button:hover:not([aria-pressed="true"]) { background: var(--surface); color: var(--text); }
+.solver-mode-switch button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* Calm surface buttons & inputs */
+.btn,
+.fragment-stepper .icon-btn,
+#plus3CountRow .icon-btn {
+  border: 1px solid var(--border);
+  background: var(--control);
+  color: var(--text-soft);
+  font-size: .9375rem;
+  font-weight: 700;
+}
+
+.btn:hover:not(:disabled),
+.fragment-stepper .icon-btn:hover:not(:disabled),
+#plus3CountRow .icon-btn:hover:not(:disabled) {
+  border-color: var(--border-strong);
+  background: var(--control-hover);
+  color: var(--text);
+}
+
+.btn-solve {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border: 1px solid var(--accent);
+  font-weight: 900;
+}
+
+.btn-solve:hover:not(:disabled) {
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+  color: var(--accent-ink);
+}
+
+.input-group label,
+.armor-filter-toolbar,
+.armor-filter-count,
+.upgrade-import-state,
+.upgrade-target-hint,
+.target-mode-hint,
+.budget-info,
+.cmd-meta,
+.cmd-bar-depth,
+.cmd-bar-help {
+  font-size: .875rem;
+}
+
+.input-group input,
+.input-group select,
+.language-switcher select,
+.cmd-bar-depth select,
+.plan-sort select,
+.constraint-panel select,
+.armor-filter-toolbar select {
+  border: 1px solid var(--border);
+  background: var(--control);
+  color: var(--text);
+  font-size: .9375rem;
+}
+
+/* Cards & Primary Sections */
+.card,
+.upgrade-import-panel {
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.card--fragments { background: var(--sheet); }
+.card--targets { background: var(--sheet); }
+
+.card > h2,
+.armor-source-title h2 {
+  font-size: 1.125rem;
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: 0.01em;
+}
+
+/* Prominent Advanced Constraints Disclosure */
+.advanced-constraints {
+  margin-top: 12px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  background: var(--control);
+}
+
+.advanced-constraints > summary {
+  padding: 12px 14px;
+  font-size: .9375rem;
+  color: var(--text-soft);
+  align-items: center;
+  gap: 8px 10px;
+}
+
+.advanced-constraints > summary > .icon {
+  color: var(--accent);
+  flex: 0 0 auto;
+}
+
+.advanced-constraints-title {
+  font-size: .9375rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.advanced-constraints-value {
+  font-size: .875rem;
+  color: var(--text-dim);
+}
+
+.advanced-constraints-body {
+  padding: 12px 14px 16px;
+  border-top: 1px solid var(--border);
+  background: var(--sheet);
+}
+
+/* Fragment Strip */
+.card--fragments .input-grid {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.fragment-stat-control {
+  padding: 12px 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.fragment-stepper {
+  width: 100%;
+  background: var(--bg);
+}
+
+.fragment-stepper .icon-btn {
+  border: 0;
+  background: var(--control);
+}
+
+.fragment-value {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 1.0625rem;
+  font-weight: 800;
+}
+
+/* Area Budget Strip */
+.area-strip {
+  display: flex;
+  width: 100%;
+  height: 1.375rem;
+  margin-bottom: 14px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.area-seg {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  color: #111215;
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: .875rem;
+  font-weight: 850;
+  overflow: hidden;
+}
+
+.area-seg.is-free {
+  background: var(--control);
+  color: var(--text-dim);
+}
+
+.area-strip.is-over {
+  border-color: var(--health);
+}
+
+/* Responsive 6-column wide target matrix (single row >=1200px) -> 3x2 -> 2x3 */
+#targetGrid {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.target-stat-group {
+  padding: 14px 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+
+.target-stat-group:hover {
+  border-color: var(--border-strong);
+  background: var(--surface);
+}
+
+.target-stat-group:focus-within {
+  border-color: var(--accent);
+  background: var(--surface);
+}
+
+.target-stat-group > .stat-label {
+  min-height: 1.75rem;
+}
+
+.target-stat-name {
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.target-value-row {
+  display: grid;
+  grid-template-columns: 2.15rem minmax(0, 1fr) 2.15rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+
+.target-step-btn {
+  min-height: 2.85rem;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: var(--control);
+  color: var(--text-soft);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.target-step-btn:hover {
+  background: var(--control-hover);
+  color: var(--accent);
+}
+
+.target-value-inputs {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  background: var(--bg);
+}
+
+.target-value-inputs input[type="number"] {
+  flex: 1 1 0;
+  min-width: 0;
+  width: 100%;
+  min-height: 2.85rem;
+  padding: 0 4px;
+  border: 0 !important;
+  background: transparent;
+  color: #fff;
+  text-align: center;
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 1.375rem;
+  font-weight: 850;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.target-value-row.is-range .target-value-inputs input[type="number"] {
+  font-size: 1.125rem;
+  padding: 0 2px;
+}
+
+.target-value-inputs input.range-max-input[hidden],
+.target-range-sep[hidden] {
+  display: none !important;
+}
+
+.target-range-sep {
+  color: var(--text-dim);
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-weight: 700;
+  flex: 0 0 auto;
+}
+
+.stat-mode-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.stat-mode-control {
+  border: 0;
+  background: var(--control);
+  padding: 4px 8px;
+  min-height: 2.5rem;
+  font-size: .875rem;
+  color: var(--text-soft);
+}
+
+.stat-mode-control:hover {
+  background: var(--control-hover);
+  color: var(--text);
+}
+
+.stat-mode-control select {
+  border: 0;
+  background: transparent;
+  font-size: .875rem;
+  font-weight: 650;
+}
+
+.stat-range-hint {
+  font-size: .875rem;
+}
+
+/* Command Bar — Authoritative Bauhaus Solve Surface */
+.cmd-bar {
+  border: 1px solid var(--border);
+  border-bottom: 2px solid var(--accent);
+  background: var(--sheet);
+  padding: 12px 18px;
+}
+
+.cmd-status {
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.cmd-bar-actions .btn-solve {
+  min-height: 2.75rem;
+  padding: 10px 24px;
+  font-size: 1rem;
+}
+
+/* Results Workspace */
+.target-strip-card {
+  border-radius: 1px !important;
+  border-color: var(--border);
+  background: var(--sheet);
+}
+
+.inventory-strip,
+.inventory-results-workspace,
+.plan-browser,
+.inventory-result-panel {
+  border-color: var(--border);
+  background: var(--sheet);
+}
+
+.target-strip-card .comp-item {
+  border-color: var(--border);
+}
+
+.plan-browser-toolbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.plan-chip {
+  border: 0;
+  background: var(--control);
+  color: var(--text-soft);
+  font-size: .875rem;
+  font-weight: 700;
+}
+
+.plan-chip[aria-pressed="true"],
+.plan-chip.is-active {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.inventory-result-option {
+  border-bottom: 1px solid var(--border);
+  border-left: 3px solid transparent;
+  padding: 14px 16px;
+}
+
+.inventory-result-option:hover {
+  background: var(--surface);
+}
+
+.inventory-result-option[aria-selected="true"] {
+  background: var(--control);
+  border-left-color: var(--accent);
+}
+
+.inventory-result-piece {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.inventory-result-piece > [role="cell"],
+.inventory-result-piece > [role="rowheader"],
+.owned-armor-location {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: .875rem;
+}
+
+.footer {
+  border-top: 1px solid var(--border);
+  padding-top: 20px;
+  font-size: .875rem;
+  color: var(--text-dim);
+}
+
+/* Responsive Breakpoints (preserving desktop shell and narrow mobile overflow safety) */
+@media (max-width: 1199px) {
+  .card--fragments .input-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #targetGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 899px) {
+  #targetGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  body:not(:has(.desktop-app)) .container {
+    padding: 14px 14px calc(var(--cmd-bar-offset, 160px) + 1.5rem);
+    border-left: 0;
+    border-right: 0;
+  }
+  .card--fragments .input-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #targetGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .target-stat-group {
+    padding: 10px;
+  }
+  .stat-mode-controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .stat-mode-control {
+    min-height: 2.75rem;
+  }
+  .target-value-row {
+    grid-template-columns: 2.25rem minmax(0, 1fr) 2.25rem;
+  }
+  .target-value-inputs input[type="number"] {
+    font-size: 1.25rem;
+    min-height: 2.75rem;
+  }
+}
+
+@media (max-width: 420px) {
+  #targetGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

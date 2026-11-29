@@ -42,8 +42,6 @@ export async function mountSolver(host: HTMLElement, languageHost: HTMLElement) 
   }
   content.append(inputs, output);
   main.append(content);
-  const workspace = inputs.querySelector(".workspace-grid")!;
-  workspace.prepend(workspace.querySelector("#inputCard")!);
   await import("../src/app.mjs");
 }
 

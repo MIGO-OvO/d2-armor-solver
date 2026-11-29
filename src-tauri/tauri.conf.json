@@ -19,9 +19,10 @@
       "minWidth": 800,
       "minHeight": 600,
       "center": true,
+      "decorations": false,
       "resizable": true,
       "dragDropEnabled": false,
-      "backgroundColor": "#0f1117"
+      "backgroundColor": "#0c0d10"
     }],
     "security": {
       "csp": "default-src 'self'; script-src 'self'; script-src-attr 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'",
