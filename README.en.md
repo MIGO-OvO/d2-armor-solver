@@ -217,12 +217,9 @@ This documentation update does not change the authentication implementation.
 
 ## Version and technical documentation
 
-The current source version is **v3.1.7**. This release declutters solver result headers with concise human-readable
-status chips (while keeping full tri-state diagnostics inside the collapsed Advanced disclosure) and upgrades the
-offline desktop shell into a cleaner native layout—organizing the sidebar into Mode / Workspace / Tools sections
-and moving version, privacy, and author credits into a 3-zone bottom status bar instead of occupying the main scroll area.
+The current source version is **v3.1.8**. This release redesigns the solver's collapsed Advanced panel for human readability (replacing raw inline JSON and internal flags with structured status chips, an aligned three-domain stat verification table, a localized six-stat per-piece verification table, and a collapsible copyable JSON signature), restructures Exotic Class Item settings into a full-width tray beneath the three constraint columns to eliminate dead vertical whitespace, and stabilizes the header Bungie inventory sync button against layout shifts during 10-second auto-refresh.
 
-- [v3.1.7 release notes](docs/release-notes-v3.1.7.md) · [v3.1.6 release notes](docs/release-notes-v3.1.6.md) · [v3.1.5 release notes](docs/release-notes-v3.1.5.md) · [v3.1.4 release notes](docs/release-notes-v3.1.4.md) · [All releases](https://github.com/MIGO-OvO/d2-armor-solver/releases)
+- [v3.1.8 release notes](docs/release-notes-v3.1.8.md) · [v3.1.7 release notes](docs/release-notes-v3.1.7.md) · [v3.1.6 release notes](docs/release-notes-v3.1.6.md) · [v3.1.5 release notes](docs/release-notes-v3.1.5.md) · [v3.1.4 release notes](docs/release-notes-v3.1.4.md) · [All releases](https://github.com/MIGO-OvO/d2-armor-solver/releases)
 - [V3.1 optimization and methodology](docs/solver-v31-optimization.md) · [Raw benchmarks](docs/benchmarks/solver-v31.json)
 - [Algorithm optimizations](docs/algorithm-optimization.md) · [Parallel inventory validation](docs/parallel-inventory-validation.md)
 
