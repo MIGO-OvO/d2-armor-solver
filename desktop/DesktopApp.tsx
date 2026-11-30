@@ -5,7 +5,7 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { clickSolver, mountSolver } from "./solver-bridge";
 
-const FALLBACK_VERSION = "3.1.7";
+const FALLBACK_VERSION = "3.1.8";
 
 const translations = {
   "zh-chs": {

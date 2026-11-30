@@ -210,31 +210,33 @@
                 <input type="checkbox" id="useExoticMode" onchange="toggleExoticMode()">
                 <span data-i18n-html="exoticModeLabel">启用<strong style="color:var(--accent);">异域职业物品模式</strong></span>
               </label>
-              <div id="exoticSettingsBody" class="bh-exotic-inline" style="display:none;">
-                <p class="exotic-mode-desc" data-i18n="exoticModeDescription">
-                  锁定异域职业物品的主要/次要/第三属性框架，再用其余四件传说护甲计算最优解与六维理论极限。调整由求解器自动分配，无需手动指定。
-                </p>
-                <div class="exotic-mode-detail" data-i18n="exoticModeDetail">
-                  选择职业及左右栏特性后，程序自动锁定对应的 30/25/20 固定框架；右栏特性与主要/次要属性冲突时按游戏候补顺序取剩余属性。调整属性由求解器自动分配。
-                </div>
-                <div class="exotic-settings-grid">
-                  <div class="input-group">
-                    <label for="exoticClass" data-i18n="classLabel">职业</label>
-                    <select id="exoticClass" onchange="updateExoticPerkOptions({ syncInventory: true })"></select>
-                  </div>
-                  <div class="input-group">
-                    <label for="exoticPrimaryPerk" data-i18n="primaryPerkLabel">主特性（左栏，决定主要/次要属性）</label>
-                    <select id="exoticPrimaryPerk" onchange="updateExoticFramework()"></select>
-                  </div>
-                  <div class="input-group">
-                    <label for="exoticSecondaryPerk" data-i18n="secondaryPerkLabel">副特性（右栏，决定第三属性）</label>
-                    <select id="exoticSecondaryPerk" onchange="updateExoticFramework()"></select>
-                  </div>
-                </div>
-                <div id="exoticFrameworkSummary"></div>
-              </div>
             </div>
           </section>
+          <div id="exoticSettingsBody" class="bh-exotic-tray" style="display:none;">
+            <div class="bh-exotic-tray-inner">
+              <p class="exotic-mode-desc" data-i18n="exoticModeDescription">
+                锁定异域职业物品的主要/次要/第三属性框架，再用其余四件传说护甲计算最优解与六维理论极限。调整由求解器自动分配，无需手动指定。
+              </p>
+              <div class="exotic-mode-detail" data-i18n="exoticModeDetail">
+                选择职业及左右栏特性后，程序自动锁定对应的 30/25/20 固定框架；右栏特性与主要/次要属性冲突时按游戏候补顺序取剩余属性。调整属性由求解器自动分配。
+              </div>
+              <div class="exotic-settings-grid">
+                <div class="input-group">
+                  <label for="exoticClass" data-i18n="classLabel">职业</label>
+                  <select id="exoticClass" onchange="updateExoticPerkOptions({ syncInventory: true })"></select>
+                </div>
+                <div class="input-group">
+                  <label for="exoticPrimaryPerk" data-i18n="primaryPerkLabel">主特性（左栏，决定主要/次要属性）</label>
+                  <select id="exoticPrimaryPerk" onchange="updateExoticFramework()"></select>
+                </div>
+                <div class="input-group">
+                  <label for="exoticSecondaryPerk" data-i18n="secondaryPerkLabel">副特性（右栏，决定第三属性）</label>
+                  <select id="exoticSecondaryPerk" onchange="updateExoticFramework()"></select>
+                </div>
+              </div>
+              <div id="exoticFrameworkSummary"></div>
+            </div>
+          </div>
           <section class="constraint-panel bh-constraint-cell" id="setConstraintCell" aria-labelledby="setConstraintTitle">
             <div class="bh-constraint-head">
               <h4 class="constraint-panel-title" id="setConstraintTitle" data-i18n="setConstraintHeading">套装要求</h4>
@@ -496,7 +498,7 @@
   <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="false"></div>
 
   <div class="footer" data-i18n-html="footerContent">
-    <div class="footer-title">命运2 T5配装求解器 · Ver 3.1.7</div>
+    <div class="footer-title">命运2 T5配装求解器 · Ver 3.1.8</div>
     <div class="footer-credits">
       <div class="footer-credit"><span class="footer-role">优化版</span><span>MIGO-OvO</span><span class="footer-dot" aria-hidden="true">·</span><a href="https://github.com/MIGO-OvO" target="_blank" rel="noopener noreferrer">GitHub</a><span class="footer-dot" aria-hidden="true">·</span><a href="https://space.bilibili.com/23930138?spm_id_from=333.1007.0.0" target="_blank" rel="noopener noreferrer">B站</a><span class="footer-dot" aria-hidden="true">·</span><span>反馈群 1104108070</span></div>
       <div class="footer-credit footer-credit--secondary"><span class="footer-role">原版作者</span><span class="footer-dot" aria-hidden="true">·</span><a href="https://space.bilibili.com/57597346" target="_blank" rel="noopener noreferrer">B站主页</a></div>

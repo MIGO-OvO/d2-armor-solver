@@ -197,9 +197,9 @@ GitHub Secrets 只能保护构建前的值，不能让已发布的浏览器代�
 
 ## 版本与技术文档
 
-当前源码版本为 **v3.1.7**：简化求解结果卡片的文案与状态标签（以简明中文/多语言胶囊徽章取代大段术语说明，完整三态预检数据保留在折叠“高级信息”面板），并进一步完善本地桌面端原生 UI/UX 布局（侧栏分组导航，版本、开源免费标识与作者信息统一收归底部状态栏，主工作区不再占用版面页脚）。
+当前源码版本为 **v3.1.8**：全面重构求解结果中的“高级信息”可读性（将原始 JSON 签名收纳入可复制折叠抽屉，中文化诊断/覆盖状态与逐件 6 维复算表），重构异域职业物品约束为底部通栏配置条以消除左右大片留白，并消除顶部“同步库存”按钮在 10 秒自动刷新时的布局抖动。
 
-- [v3.1.7 发布说明](docs/release-notes-v3.1.7.md) · [v3.1.6 发布说明](docs/release-notes-v3.1.6.md) · [v3.1.5 发布说明](docs/release-notes-v3.1.5.md) · [v3.1.4 发布说明](docs/release-notes-v3.1.4.md) · [全部 Release](https://github.com/MIGO-OvO/d2-armor-solver/releases)
+- [v3.1.8 发布说明](docs/release-notes-v3.1.8.md) · [v3.1.7 发布说明](docs/release-notes-v3.1.7.md) · [v3.1.6 发布说明](docs/release-notes-v3.1.6.md) · [v3.1.5 发布说明](docs/release-notes-v3.1.5.md) · [v3.1.4 发布说明](docs/release-notes-v3.1.4.md) · [全部 Release](https://github.com/MIGO-OvO/d2-armor-solver/releases)
 - [V3.1 优化与测量方法](docs/solver-v31-optimization.md) · [原始基准数据](docs/benchmarks/solver-v31.json)
 - [算法优化说明](docs/algorithm-optimization.zh-CN.md) · [并行库存验证](docs/parallel-inventory-validation.md)
 

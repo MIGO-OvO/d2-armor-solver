@@ -982,13 +982,19 @@ function updateExoticFramework() {
   const summary = document.getElementById('exoticFrameworkSummary');
   if (!summary || !settings) return;
   const c = settings.config;
-  const frameworkText = getPageLanguage() === 'en'
-    ? `Fixed archetype: ${getExoticArchetypeLabel(c.archetype)} · ${STAT_LABELS[c.primary]} 30 / ${STAT_LABELS[c.secondary]} 25 / ${STAT_LABELS[c.tertiary]} 20; all other stats are 5`
-    : getPageLanguage() === 'zh-cht'
-      ? `固定原型：${getExoticArchetypeLabel(c.archetype)} · ${STAT_LABELS[c.primary]} 30 / ${STAT_LABELS[c.secondary]} 25 / ${STAT_LABELS[c.tertiary]} 20；其餘三項各5`
-      : `固定框架：${getExoticArchetypeLabel(c.archetype)} · ${STAT_LABELS[c.primary]} 30 / ${STAT_LABELS[c.secondary]} 25 / ${STAT_LABELS[c.tertiary]} 20；其余三项各5`;
-  summary.innerHTML = `<strong>${settings.classLabel}</strong> · ${settings.primaryPerkName} + ${settings.secondaryPerkName}<br>${frameworkText}` +
-    ` <a href="https://www.light.gg/db/items/${settings.itemHash}/" target="_blank" rel="noopener" style="color:var(--accent);">${t('viewLightgg')}</a>`;
+  const restLabel = l('其余三项各 5', '其餘三項各 5', 'other stats 5');
+  summary.innerHTML = `<div class="exotic-summary-identity">
+      <strong>${escapeHtml(settings.classLabel)}</strong>
+      <span class="exotic-summary-perks">${escapeHtml(settings.primaryPerkName)} + ${escapeHtml(settings.secondaryPerkName)}</span>
+    </div>
+    <div class="exotic-summary-stats">
+      <span class="exotic-summary-arch">${escapeHtml(getExoticArchetypeLabel(c.archetype))}</span>
+      <span class="exotic-stat-pill" style="--pill-color:${STAT_COLORS[c.primary]}"><em>${STAT_LABELS[c.primary]}</em><b>30</b></span>
+      <span class="exotic-stat-pill" style="--pill-color:${STAT_COLORS[c.secondary]}"><em>${STAT_LABELS[c.secondary]}</em><b>25</b></span>
+      <span class="exotic-stat-pill" style="--pill-color:${STAT_COLORS[c.tertiary]}"><em>${STAT_LABELS[c.tertiary]}</em><b>20</b></span>
+      <span class="exotic-summary-rest">${restLabel}</span>
+    </div>
+    <a class="exotic-summary-link" href="https://www.light.gg/db/items/${settings.itemHash}/" target="_blank" rel="noopener noreferrer">${t('viewLightgg')}${icon('external', { size: 'sm' })}</a>`;
 }
 
 function getExoticSettings() {
@@ -1874,16 +1880,58 @@ function renderSolutionStatRows(counts, prefix = '') {
 
 function renderWitnessBreakdown(witness) {
   const model = createSolutionDisplayModel(witness);
+  const statHeaders = STATS.map(stat =>
+    `<span class="witness-stat-head" style="color:${STAT_COLORS[stat]}">${STAT_LABELS[stat]}</span>`
+  ).join('');
   return `<details class="witness-breakdown" data-disclosure-key="witness-${escapeHtml(model.canonicalId)}" data-canonical-id="${escapeHtml(model.canonicalId)}">
     <summary>${l('逐件复算数据', '逐件重算資料', 'Per-piece verification data')}</summary>
-    ${model.pieces.map((piece, index) => `<div class="witness-piece" data-source-id="${escapeHtml(String(piece.sourceId || ''))}" data-tuning="${escapeHtml(JSON.stringify(model.tuningAssignments[index]))}" data-mod="${escapeHtml(JSON.stringify(model.modAssignments[index] || null))}" data-archetype="${escapeHtml(piece.archetype || piece.archetypeId || '')}" data-tertiary="${piece.tertiary}">
-      <strong>${getUpgradeSlotLabel(UPGRADE_SLOTS.findIndex(slot => slot.id === piece.slot))} · ${escapeHtml(piece.itemName || piece.archetype || piece.archetypeId || '')}</strong>
-      <span>${formatUpgradeTuning(model.tuningAssignments[index])} · ${formatUpgradeArmorMod(model.modAssignments[index])}</span>
-      <div>${STATS.map(stat => `<span data-base-stat="${stat}" data-value="${piece.baseStats[stat]}">${STAT_LABELS[stat]} ${piece.baseStats[stat]} </span>`).join('')}</div>
-      ${piece.requiresMasterwork ? `<small>${l('需先完成大师杰作', '需先完成大師之作', 'Full masterwork required')}</small>` : ''}
-    </div>`).join('')}
-    <div class="witness-fragments">${l('碎片', '碎片', 'Fragments')}: ${STATS.map(stat => `<span data-fragment-stat="${stat}" data-value="${model.fragments[stat]}">${STAT_LABELS[stat]} ${model.fragments[stat]} </span>`).join('')}</div>
-    <div class="witness-totals">${STATS.map(stat => `<span data-total-stat="${stat}" data-value="${model.visibleTotals[stat]}">${STAT_LABELS[stat]} ${model.visibleTotals[stat]} </span>`).join('')}</div>
+    <div class="witness-table">
+      <div class="witness-table-head" aria-hidden="true">
+        <span>${l('部位 / 护甲', '部位 / 防具', 'Slot / Armor')}</span>
+        <span>${l('调整与模组', '調校與模組', 'Tuning & Mod')}</span>
+        <div class="witness-stat-cells">${statHeaders}</div>
+      </div>
+      ${model.pieces.map((piece, index) => {
+        const slotLabel = getUpgradeSlotLabel(UPGRADE_SLOTS.findIndex(slot => slot.id === piece.slot));
+        const rawArchetype = piece.archetype || piece.archetypeId || '';
+        const displayName = piece.itemName || (rawArchetype ? getArchetypeLabel(rawArchetype) : '');
+        const tuningText = formatUpgradeTuning(model.tuningAssignments[index]);
+        const modText = formatUpgradeArmorMod(model.modAssignments[index]);
+        return `<div class="witness-piece" data-source-id="${escapeHtml(String(piece.sourceId || ''))}" data-tuning="${escapeHtml(JSON.stringify(model.tuningAssignments[index]))}" data-mod="${escapeHtml(JSON.stringify(model.modAssignments[index] || null))}" data-archetype="${escapeHtml(rawArchetype)}" data-tertiary="${piece.tertiary}">
+          <div class="witness-piece-identity">
+            <span class="witness-piece-slot">${escapeHtml(slotLabel)}</span>
+            <strong class="witness-piece-name">${escapeHtml(displayName)}</strong>
+            ${piece.requiresMasterwork ? `<small class="witness-mw-tag">${l('需大师杰作', '需大師之作', 'Needs MW')}</small>` : ''}
+          </div>
+          <div class="witness-piece-mods">
+            <span class="witness-mod-chip">${escapeHtml(tuningText)}</span>
+            <span class="witness-mod-chip is-armor-mod">${escapeHtml(modText)}</span>
+          </div>
+          <div class="witness-stat-cells">${STATS.map(stat => {
+            const val = Number(piece.baseStats[stat] || 0);
+            const tone = val >= 20 ? ' is-major' : (val <= 5 ? ' is-base' : '');
+            return `<span class="witness-stat-cell${tone}" data-base-stat="${stat}" data-value="${piece.baseStats[stat]}"><em class="witness-stat-mobile-label" style="color:${STAT_COLORS[stat]}">${STAT_LABELS[stat]}</em><b>${piece.baseStats[stat]}</b></span>`;
+          }).join('')}</div>
+        </div>`;
+      }).join('')}
+      <div class="witness-summary-row witness-fragments">
+        <span class="witness-summary-label">${l('碎片修正', '碎片修正', 'Fragments')}</span>
+        <span class="witness-summary-spacer" aria-hidden="true"></span>
+        <div class="witness-stat-cells">${STATS.map(stat => {
+          const val = Number(model.fragments[stat] || 0);
+          const formatted = val > 0 ? `+${val}` : String(val);
+          const tone = val !== 0 ? ' is-nonzero' : ' is-base';
+          return `<span class="witness-stat-cell${tone}" data-fragment-stat="${stat}" data-value="${model.fragments[stat]}"${val !== 0 ? ` style="color:${STAT_COLORS[stat]}"` : ''}><em class="witness-stat-mobile-label">${STAT_LABELS[stat]}</em><b>${formatted}</b></span>`;
+        }).join('')}</div>
+      </div>
+      <div class="witness-summary-row witness-totals">
+        <span class="witness-summary-label">${l('最终六维合计', '最終六維合計', 'Final totals')}</span>
+        <span class="witness-summary-spacer" aria-hidden="true"></span>
+        <div class="witness-stat-cells">${STATS.map(stat =>
+          `<span class="witness-stat-cell is-total" data-total-stat="${stat}" data-value="${model.visibleTotals[stat]}" style="color:${STAT_COLORS[stat]}"><em class="witness-stat-mobile-label">${STAT_LABELS[stat]}</em><b>${model.visibleTotals[stat]}</b></span>`
+        ).join('')}</div>
+      </div>
+    </div>
   </details>`;
 }
 
@@ -2935,9 +2983,27 @@ function handleBungieAuthError(error) {
   showImportMessage(bungieErrorMessage(error));
 }
 
-function formatBungieLastSync() {
-  if (!lastBungieImportAt) return l("等待首次同步", "等待首次同步", "Waiting for first sync");
-  return l("刚刚更新", "剛剛更新", "Updated just now");
+function formatBungieSyncMeta() {
+  const autoTag = l("自动 10 秒", "自動 10 秒", "Auto 10s");
+  if (isBungieImporting) return `${l("刷新中", "重新整理中", "Syncing")} · ${autoTag}`;
+  if (!lastBungieImportAt) return `${l("待同步", "待同步", "Pending")} · ${autoTag}`;
+  return `${l("已同步", "已同步", "Synced")} · ${autoTag}`;
+}
+
+function getBungieSyncReserveMeta() {
+  const autoTag = l("自动 10 秒", "自動 10 秒", "Auto 10s");
+  return `${l("待同步", "重新整理中", "Pending")} · ${autoTag}`;
+}
+
+function getBungieSyncUiState() {
+  const idleLabel = l("同步库存", "同步庫存", "Sync inventory");
+  const busyLabel = l("同步中…", "同步中…", "Syncing…");
+  const syncLabel = isBungieImporting ? busyLabel : idleLabel;
+  const syncState = isBungieImporting ? "syncing" : (lastBungieImportAt ? "synced" : "pending");
+  const metaText = formatBungieSyncMeta();
+  const reserveMeta = getBungieSyncReserveMeta();
+  const autoRefreshLabel = l("页面打开时每 10 秒自动刷新", "頁面開啟時每 10 秒自動重新整理", "Auto-refreshes every 10s while this page is open");
+  return { idleLabel, syncLabel, syncState, metaText, reserveMeta, autoRefreshLabel };
 }
 
 // Authentication and the frequently used inventory action share the page
@@ -2948,13 +3014,15 @@ function bungieAccountHtml() {
     return `<button type="button" class="btn bungie-login-button" id="bungieLoginButton" onclick="bungieLogin()">${l("Bungie 登录", "Bungie 登入", "Bungie login")}</button>`;
   }
   const displayName = getBungieDisplayName() || l("已连接账户", "已連線帳戶", "Connected account");
-  const syncLabel = isBungieImporting
-    ? l("正在同步库存…", "正在同步庫存…", "Syncing inventory…")
-    : l("同步库存", "同步庫存", "Sync inventory");
-  const autoRefreshLabel = l("页面打开时每 10 秒自动刷新", "頁面開啟時每 10 秒自動重新整理", "Auto-refreshes every 10s while this page is open");
+  const { idleLabel, syncLabel, syncState, metaText, reserveMeta, autoRefreshLabel } = getBungieSyncUiState();
   return `<div class="bungie-sync-control">
-    <button type="button" class="btn bungie-sync-button" onclick="importInventoryFromBungie()" ${isBungieImporting ? "disabled" : ""}>${icon("refresh")}<span>${syncLabel}</span></button>
-    <span class="bungie-sync-meta" title="${escapeHtml(autoRefreshLabel)}"><span class="bungie-sync-pulse" aria-hidden="true"></span>${formatBungieLastSync()} · ${l("自动 10 秒", "自動 10 秒", "Auto 10s")}</span>
+    <button type="button" class="btn bungie-sync-button${isBungieImporting ? " is-syncing" : ""}" onclick="importInventoryFromBungie()" ${isBungieImporting ? "disabled" : ""} title="${escapeHtml(autoRefreshLabel)}">
+      ${icon("refresh")}
+      <span class="bungie-sync-copy">
+        <span class="bungie-sync-label" data-reserve="${escapeHtml(idleLabel)}">${syncLabel}</span>
+        <span class="bungie-sync-meta" data-state="${syncState}"><span class="bungie-sync-pulse" aria-hidden="true"></span><span class="bungie-sync-meta-text" data-reserve="${escapeHtml(reserveMeta)}">${metaText}</span></span>
+      </span>
+    </button>
   </div>
   ${renderBungieCharacterMenu()}
   <details class="bungie-account-menu">
@@ -2974,6 +3042,28 @@ function bungieAccountHtml() {
   </details>`;
 }
 
+function updateBungieSyncButtonInPlace(area) {
+  const button = area?.querySelector(".bungie-sync-button");
+  if (!button) return false;
+  const { idleLabel, syncLabel, syncState, metaText, reserveMeta, autoRefreshLabel } = getBungieSyncUiState();
+  button.disabled = isBungieImporting;
+  button.classList.toggle("is-syncing", isBungieImporting);
+  button.title = autoRefreshLabel;
+  const labelEl = button.querySelector(".bungie-sync-label");
+  if (labelEl) {
+    labelEl.dataset.reserve = idleLabel;
+    labelEl.textContent = syncLabel;
+  }
+  const metaEl = button.querySelector(".bungie-sync-meta");
+  if (metaEl) metaEl.dataset.state = syncState;
+  const metaTextEl = button.querySelector(".bungie-sync-meta-text");
+  if (metaTextEl) {
+    metaTextEl.dataset.reserve = reserveMeta;
+    metaTextEl.textContent = metaText;
+  }
+  return true;
+}
+
 function renderBungieAuthState() {
   renderHeaderBungieAuthState();
 }
@@ -2982,6 +3072,10 @@ function renderHeaderBungieAuthState() {
   const area = document.getElementById("headerBungieAuth");
   // Passive sync must not replace a radio being used with keyboard or pointer.
   const choosing = area?.querySelector('#bungieCharacterMenu[open]')?.contains(document.activeElement);
+  if (area && hasToken() && isBungieImporting && updateBungieSyncButtonInPlace(area)) {
+    syncBungieAutoRefresh();
+    return;
+  }
   if (area && !(choosing && hasToken() && bungieProfileState)) area.innerHTML = bungieAccountHtml();
   syncBungieAutoRefresh();
 }
@@ -6910,6 +7004,68 @@ function renderAllocationBreakdown(result) {
   </div>${exoticSummary}`;
 }
 
+function shortCanonicalFingerprint(canonicalId) {
+  const source = String(canonicalId || "");
+  if (!source || source === "—") return "—";
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < source.length; i++) {
+    hash ^= source.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return `#${(hash >>> 0).toString(16).toUpperCase().padStart(8, "0")}`;
+}
+
+function formatCanonicalJson(canonicalId) {
+  const raw = String(canonicalId || "");
+  if (!raw || raw === "—") return "—";
+  try {
+    return JSON.stringify(JSON.parse(raw), null, 2);
+  } catch {
+    return raw;
+  }
+}
+
+async function copyAdvancedCanonical(button) {
+  const pre = button?.closest(".advanced-canonical")?.querySelector("pre");
+  const text = pre?.textContent || "";
+  if (!text || text === "—") return;
+  try {
+    await copyText(text);
+    showToast(l("已复制技术签名 JSON。", "已複製技術簽章 JSON。", "Technical signature JSON copied."));
+  } catch {
+    showToast(l("复制失败，请手动选中复制。", "複製失敗，請手動選取複製。", "Copy failed. Select and copy manually."), { tone: "warn" });
+  }
+}
+
+function describeCertificateStatus(status) {
+  const map = {
+    EXACT_TARGET_PROVEN: {
+      tone: "is-good",
+      label: l("精确达标 · 已证明", "精確達標 · 已證明", "Exact target proven"),
+    },
+    RULE_FEASIBLE_PROVEN: {
+      tone: "is-good",
+      label: l("满足规则 · 已证明", "滿足規則 · 已證明", "Rules satisfied (proven)"),
+    },
+    INFEASIBLE_PROVEN: {
+      tone: "is-bad",
+      label: l("无可行解 · 已证明", "無可行解 · 已證明", "Proven infeasible"),
+    },
+    SEARCH_LIMIT_REACHED: {
+      tone: "is-warn",
+      label: l("达到搜索上限", "達到搜尋上限", "Search limit reached"),
+    },
+    INVALID_INPUT: {
+      tone: "is-bad",
+      label: l("约束输入无效", "限制輸入無效", "Invalid constraints"),
+    },
+  };
+  return map[status] || {
+    tone: "is-neutral",
+    label: l("未标注证书状态", "未標示憑證狀態", "Certificate status unreported"),
+  };
+}
+
 // Everything here is diagnostic: proofs, canonical identity, search status and
 // the per-piece recomputation. It stays collapsed so the first screen answers
 // "which loadout, how many owned" instead of "what did the solver prove".
@@ -6922,17 +7078,49 @@ function renderAdvancedDetails(entry, totals = null) {
   const search = entry.search || witness.search || null;
   const coverage = search?.coverage || {};
   const proofLabel = searchProofLabel(witness, search);
+  const certInfo = describeCertificateStatus(certificate.status);
   const canonicalId = witness.canonicalId || entry.plan?.solution?.canonicalId || "—";
-  const searchStats = search
-    ? [
-      `${Math.round(search.elapsedMs || 0)} ms`,
-      search.termination ? `${l("终止原因", "終止原因", "termination")}=${search.termination}` : "",
-      coverage.frontierComplete !== undefined ? `frontierComplete=${String(coverage.frontierComplete)}` : "",
-      coverage.assignmentComplete !== undefined ? `assignmentComplete=${String(coverage.assignmentComplete)}` : "",
-      coverage.complete !== undefined ? `complete=${String(coverage.complete)}` : "",
-      search.running !== undefined ? `running=${String(search.running)}` : "",
-    ].filter(Boolean).join(" · ")
-    : "—";
+  const canonicalFingerprint = shortCanonicalFingerprint(canonicalId);
+  const formattedCanonical = formatCanonicalJson(canonicalId);
+  const searchChips = (() => {
+    if (!search) {
+      return `<span class="advanced-chip is-neutral">${l("暂无搜索记录", "暫無搜尋記錄", "No search metrics")}</span>`;
+    }
+    const chips = [];
+    const elapsedMs = Math.max(0, Math.round(Number(search.elapsedMs) || 0));
+    const durationLabel = elapsedMs >= 1000
+      ? l(`耗时 ${(elapsedMs / 1000).toFixed(2)} 秒`, `耗時 ${(elapsedMs / 1000).toFixed(2)} 秒`, `${(elapsedMs / 1000).toFixed(2)}s elapsed`)
+      : l(`耗时 ${elapsedMs} 毫秒`, `耗時 ${elapsedMs} 毫秒`, `${elapsedMs} ms elapsed`);
+    chips.push(`<span class="advanced-chip is-neutral">${escapeHtml(durationLabel)}</span>`);
+
+    if (search.running === true) {
+      chips.push(`<span class="advanced-chip is-accent">${l("搜索进行中", "搜尋進行中", "Search running")}</span>`);
+    } else if (search.termination === "completed") {
+      chips.push(`<span class="advanced-chip is-good">${l("正常完成", "正常完成", "Completed")}</span>`);
+    } else if (search.termination === "budget") {
+      chips.push(`<span class="advanced-chip is-warn">${l("达到时间上限", "達到時間上限", "Time budget reached")}</span>`);
+    } else if (search.termination === "cancelled") {
+      chips.push(`<span class="advanced-chip is-neutral">${l("已手动停止", "已手動停止", "Stopped by user")}</span>`);
+    } else if (search.termination) {
+      chips.push(`<span class="advanced-chip is-neutral">${escapeHtml(String(search.termination))}</span>`);
+    }
+
+    if (coverage.complete === true) {
+      chips.push(`<span class="advanced-chip is-good">${l("全空间已搜索", "全空間已搜尋", "Full space searched")}</span>`);
+    } else if (coverage.frontierComplete === true) {
+      chips.push(`<span class="advanced-chip is-neutral">${l("前沿已完整", "前沿已完整", "Frontier complete")}</span>`);
+    } else if (coverage.complete === false || coverage.frontierComplete === false) {
+      chips.push(`<span class="advanced-chip is-neutral">${l("部分空间覆盖（可提高搜索深度）", "部分空間覆蓋（可提高搜尋深度）", "Partial coverage (try Deep profile)")}</span>`);
+    }
+
+    if (coverage.assignmentComplete === true) {
+      chips.push(`<span class="advanced-chip is-good">${l("模组分配已遍历", "模組分配已遍歷", "Assignments complete")}</span>`);
+    } else if (coverage.assignmentComplete === false) {
+      chips.push(`<span class="advanced-chip is-neutral">${l("模组分配部分覆盖", "模組分配部分覆蓋", "Partial assignments")}</span>`);
+    }
+    return chips.join("");
+  })();
+
   // The preflight verdict is worded by evidence class first and by raw code
   // second, so "UNVERIFIED" can never be read as "confirmed installable" and a
   // BLOCKED plan always says there is a confirmed obstacle.
@@ -6944,61 +7132,118 @@ function renderAdvancedDetails(entry, totals = null) {
     [EXECUTION_STATUS.UNVERIFIED]: l("尚未完全验证（按当前证据估算）", "尚未完全驗證（依目前證據估算）", "Not fully verified (estimated from current evidence)"),
     [EXECUTION_STATUS.BLOCKED]: l("已确认存在执行阻碍", "已確認存在執行阻礙", "A confirmed execution obstacle exists"),
   };
+  const preflightTone = entry.kind === "inventory"
+    ? (preflightCode === EXECUTION_STATUS.VERIFIED
+      ? "is-good"
+      : preflightCode === EXECUTION_STATUS.BLOCKED
+        ? "is-bad"
+        : "is-neutral")
+    : (entry.planFeasible ? "is-neutral" : "is-bad");
   const preflight = entry.kind === "inventory"
-    ? `${preflightWords[preflightCode] || l("未标注", "未標示", "Not reported")}${preflightCode ? `（${preflightCode}）` : ""}`
+    ? `${preflightWords[preflightCode] || l("未标注", "未標示", "Not reported")}`
     : (entry.planFeasible ? l("理论方案：无实例可预检", "理論方案：無實例可預檢", "Theoretical plan: no instance to preflight")
       : l("不可实施：套装或库存映射不可达", "無法實施：套裝或庫存映射不可達", "Unmappable: the set/owned mapping cannot reach it"));
+
   const totalsModel = totals || getUnifiedTotalsModel(entry);
   const totalsRows = STATS.map(stat => {
     const mathematical = Number(totalsModel.mathematical[stat] || 0);
     const installable = Number(totalsModel.installable[stat] || 0);
     const projected = Number(totalsModel.projected[stat] || 0);
-    return `<span class="advanced-totals-row"><em style="color:${STAT_COLORS[stat]}">${STAT_LABELS[stat]}</em>`
-      + `<span>${l("数学", "數學", "math")} ${mathematical}</span>`
-      + `<span class="${projected === mathematical ? "" : "is-blocked"}">${l("升级后", "升級後", "projected")} ${projected}</span>`
-      + `<span class="${installable === mathematical ? "" : "is-estimated"}">${l("执行估算", "執行估算", "estimated")} ${installable}</span></span>`;
+    const projectedDiff = projected - mathematical;
+    const estimatedDiff = installable - mathematical;
+    const statusParts = [];
+    if (projectedDiff !== 0) {
+      statusParts.push(`<span class="advanced-delta is-blocked">${l("升级后", "升級後", "Projected")} ${projectedDiff > 0 ? `+${projectedDiff}` : projectedDiff}</span>`);
+    }
+    if (estimatedDiff !== 0) {
+      statusParts.push(`<span class="advanced-delta is-estimated">${l("估算", "估算", "Est.")} ${estimatedDiff > 0 ? `+${estimatedDiff}` : estimatedDiff}</span>`);
+    }
+    const statusHtml = statusParts.length > 0
+      ? statusParts.join("")
+      : `<span class="advanced-delta is-match">${l("一致", "一致", "Match")}</span>`;
+    return `<div class="advanced-totals-row">`
+      + `<em style="color:${STAT_COLORS[stat]}">${STAT_LABELS[stat]}</em>`
+      + `<span class="advanced-totals-val"><span class="advanced-totals-sr">${l("数学", "數學", "math")} </span>${mathematical}</span>`
+      + `<span class="advanced-totals-val${projected === mathematical ? "" : " is-blocked"}"><span class="advanced-totals-sr">${l("升级后", "升級後", "projected")} </span>${projected}</span>`
+      + `<span class="advanced-totals-val${installable === mathematical ? "" : " is-estimated"}"><span class="advanced-totals-sr">${l("执行估算", "執行估算", "estimated")} </span>${installable}</span>`
+      + `<span class="advanced-totals-delta">${statusHtml}</span>`
+      + `</div>`;
   }).join("");
+
   // Evidence counts, so the panel shows *why* the preflight is not VERIFIED
   // instead of a bare status word. Families come from the core classifier, so a
   // BLOCKED plan always names at least one reason.
   const detailParts = [
-    totalsModel.blocked?.energy ? l(`能量不足 ${totalsModel.blocked.energy}`, `能量不足 ${totalsModel.blocked.energy}`, `${totalsModel.blocked.energy} out of energy`) : "",
-    totalsModel.blocked?.socket ? l(`插槽不支持 ${totalsModel.blocked.socket}`, `插槽不支援 ${totalsModel.blocked.socket}`, `${totalsModel.blocked.socket} unsupported socket(s)`) : "",
-    totalsModel.blocked?.plug ? l(`模组不可用 ${totalsModel.blocked.plug}`, `模組無法使用 ${totalsModel.blocked.plug}`, `${totalsModel.blocked.plug} unavailable plug(s)`) : "",
-    totalsModel.blocked?.tuning ? l(`调整不兼容 ${totalsModel.blocked.tuning}`, `調校不相容 ${totalsModel.blocked.tuning}`, `${totalsModel.blocked.tuning} incompatible tuning`) : "",
-    totalsModel.blocked?.instance ? l(`实例/库存映射错误 ${totalsModel.blocked.instance}`, `實例/庫存對應錯誤 ${totalsModel.blocked.instance}`, `${totalsModel.blocked.instance} instance mapping error(s)`) : "",
-    totalsModel.blocked?.consistency ? l(`数学投影一致性错误 ${totalsModel.blocked.consistency}`, `數學投影一致性錯誤 ${totalsModel.blocked.consistency}`, `${totalsModel.blocked.consistency} projection mismatch(es)`) : "",
-    totalsModel.unverified?.total ? l(`尚未验证 ${totalsModel.unverified.total}`, `尚未驗證 ${totalsModel.unverified.total}`, `${totalsModel.unverified.total} unverified`) : "",
+    totalsModel.blocked?.energy ? { tone: "is-bad", text: l(`能量不足 ${totalsModel.blocked.energy}`, `能量不足 ${totalsModel.blocked.energy}`, `${totalsModel.blocked.energy} out of energy`) } : null,
+    totalsModel.blocked?.socket ? { tone: "is-bad", text: l(`插槽不支持 ${totalsModel.blocked.socket}`, `插槽不支援 ${totalsModel.blocked.socket}`, `${totalsModel.blocked.socket} unsupported socket(s)`) } : null,
+    totalsModel.blocked?.plug ? { tone: "is-bad", text: l(`模组不可用 ${totalsModel.blocked.plug}`, `模組無法使用 ${totalsModel.blocked.plug}`, `${totalsModel.blocked.plug} unavailable plug(s)`) } : null,
+    totalsModel.blocked?.tuning ? { tone: "is-bad", text: l(`调整不兼容 ${totalsModel.blocked.tuning}`, `調校不相容 ${totalsModel.blocked.tuning}`, `${totalsModel.blocked.tuning} incompatible tuning`) } : null,
+    totalsModel.blocked?.instance ? { tone: "is-bad", text: l(`实例/库存映射错误 ${totalsModel.blocked.instance}`, `實例/庫存對應錯誤 ${totalsModel.blocked.instance}`, `${totalsModel.blocked.instance} instance mapping error(s)`) } : null,
+    totalsModel.blocked?.consistency ? { tone: "is-bad", text: l(`数学投影一致性错误 ${totalsModel.blocked.consistency}`, `數學投影一致性錯誤 ${totalsModel.blocked.consistency}`, `${totalsModel.blocked.consistency} projection mismatch(es)`) } : null,
+    totalsModel.unverified?.total ? { tone: "is-neutral", text: l(`尚未验证 ${totalsModel.unverified.total}`, `尚未驗證 ${totalsModel.unverified.total}`, `${totalsModel.unverified.total} unverified`) } : null,
   ].filter(Boolean);
+
   return `<details class="advanced-details" data-disclosure-key="advanced">
     <summary>${l("高级信息", "進階資訊", "Advanced")}</summary>
     <div class="advanced-list">
-      <div class="advanced-row advanced-proof" data-proof-label="${escapeHtml(proofLabel)}">
-        <span class="advanced-label">${l("数学证明", "數學證明", "Mathematical proof")}</span>
-        <strong>${escapeHtml(proofLabel)}</strong>
+      <div class="advanced-overview-grid">
+        <div class="advanced-row advanced-proof" data-proof-label="${escapeHtml(proofLabel)}">
+          <span class="advanced-label">${l("求解结论", "求解結論", "Solver verdict")}</span>
+          <div class="advanced-value-stack">
+            <div class="advanced-value-line">
+              <strong class="advanced-verdict">${escapeHtml(proofLabel)}</strong>
+              ${certificate.status ? `<span class="advanced-chip ${certInfo.tone}">${escapeHtml(certInfo.label)}</span><code class="advanced-code-tag">${escapeHtml(certificate.status)}</code>` : ""}
+            </div>
+          </div>
+        </div>
+        <div class="advanced-row">
+          <span class="advanced-label">${l("搜索过程", "搜尋過程", "Search process")}</span>
+          <div class="advanced-chip-row">${searchChips}</div>
+        </div>
+        <div class="advanced-row">
+          <span class="advanced-label">${l("执行预检", "執行預檢", "Execution preflight")}</span>
+          <div class="advanced-value-stack">
+            <div class="advanced-value-line">
+              <span class="advanced-chip ${preflightTone}">${escapeHtml(preflight)}</span>
+              ${preflightCode ? `<code class="advanced-code-tag">${escapeHtml(preflightCode)}</code>` : ""}
+            </div>
+            ${detailParts.length ? `<div class="advanced-chip-row">${detailParts.map(item => `<span class="advanced-chip ${item.tone}">${escapeHtml(item.text)}</span>`).join("")}</div>` : ""}
+          </div>
+        </div>
       </div>
-      <div class="advanced-row">
-        <span class="advanced-label">${l("证书 / Canonical", "憑證 / Canonical", "Certificate / Canonical")}</span>
-        <code>${escapeHtml(certificate.status || "—")}</code>
-        <code>${escapeHtml(String(canonicalId))}</code>
-      </div>
-      <div class="advanced-row">
-        <span class="advanced-label">${l("搜索统计", "搜尋統計", "Search statistics")}</span>
-        <span>${escapeHtml(searchStats)}</span>
-      </div>
-      <div class="advanced-row">
-        <span class="advanced-label">${l("执行预检", "執行預檢", "Execution preflight")}</span>
-        <span>${escapeHtml(String(preflight))}${detailParts.length ? ` · ${escapeHtml(detailParts.join(" · "))}` : ""}</span>
-      </div>
+
       <div class="advanced-row advanced-totals">
-        <span class="advanced-label">${l("数学 / 升级后 / 执行估算", "數學 / 升級後 / 執行估算", "Math / projected / estimated")}</span>
-        <span class="advanced-totals-grid">${totalsRows}</span>
+        <span class="advanced-label">${l("三口径属性核对", "三口徑數值核對", "Stat verification")}</span>
+        <div class="advanced-totals-table">
+          <div class="advanced-totals-head" aria-hidden="true">
+            <span>${l("属性", "屬性", "Stat")}</span>
+            <span>${l("数学结果", "數學結果", "Math")}</span>
+            <span>${l("升级后", "升級後", "Projected")}</span>
+            <span>${l("执行估算", "執行估算", "Estimated")}</span>
+            <span>${l("核对", "核對", "Check")}</span>
+          </div>
+          <div class="advanced-totals-grid">${totalsRows}</div>
+        </div>
       </div>
+
       <details class="advanced-sub" data-disclosure-key="advanced-allocation">
         <summary>${l("属性计算", "數值計算", "Stat allocation")}</summary>
         ${renderAllocationBreakdown(witness)}
       </details>
       ${safeWitnessBreakdown(witness)}
+      ${canonicalId !== "—" ? `<details class="advanced-sub advanced-canonical" data-disclosure-key="advanced-canonical">
+        <summary>
+          <span>${l("技术签名（JSON）", "技術簽章（JSON）", "Technical signature (JSON)")}</span>
+          <code class="advanced-fingerprint">${escapeHtml(canonicalFingerprint)}</code>
+        </summary>
+        <div class="advanced-canonical-body">
+          <div class="advanced-canonical-bar">
+            <span>${l("用于问题反馈或复现同一配装方案", "用於問題回報或重現同一配裝方案", "Use for bug reports or reproducing this exact plan")}</span>
+            <button type="button" class="btn advanced-copy-btn" onclick="copyAdvancedCanonical(this)">${l("复制 JSON", "複製 JSON", "Copy JSON")}</button>
+          </div>
+          <pre class="advanced-canonical-code"><code>${escapeHtml(formattedCanonical)}</code></pre>
+        </div>
+      </details>` : ""}
     </div>
   </details>`;
 }
@@ -8127,6 +8372,7 @@ Object.assign(window, {
   renderAcquisitionPlan,
   unifiedEntryKey,
   clearAllBuilds,
+  copyAdvancedCanonical,
   copyDimExportLink,
   cycleFuzzyMode,
   cyclePriority,
