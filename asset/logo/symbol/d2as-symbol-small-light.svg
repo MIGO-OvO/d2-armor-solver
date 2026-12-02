@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">D2 Armor Solver symbol (small light)</title>
+  <g id="symbol">
+    <path fill="#111215" d="M138 24 L232 118 L180 118 L138 76 Z  M232 138 L138 232 L138 180 L180 138 Z  M118 232 L24 138 L76 138 L118 180 Z  M24 118 L118 24 L118 76 L76 118 Z"/>
+    <path fill="#B8780A" d="M128 94 L162 128 L128 162 L94 128 Z"/>
+  </g>
+</svg>

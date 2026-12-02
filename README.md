@@ -1,4 +1,4 @@
-![D2 Armor Solver — Optimize your stats. Perfect your build.](./asset/d2-armor-brand.svg)
+![Destiny 2 Armor Solver](./asset/d2-armor-brand.svg)
 
 # Destiny 2 Armor Solver
 
@@ -10,97 +10,53 @@
 [![Tauri 2](https://img.shields.io/badge/Tauri-2-24C8D8?logo=tauri&logoColor=white)](https://v2.tauri.app/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-面向《命运 2》Armor 3.0 的 T5 护甲配装工具：从六维目标推导护甲框架，从真实库存寻找组合，
-或在现有配装上规划替换路径。支持生命、近战、手雷、超能、职业、武器六项属性，
-并将碎片、调整模组、属性模组、异域与套装约束纳入同一求解模型。
+给《命运 2》Armor 3.0 做的 T5 护甲配装计算器。定好六维目标后，它会直接帮你算出该刷什么护甲框架、从现有库存里挑出能凑齐的组合，或者在当前配装上规划替换方案。生命值、近战、手雷、超能、职业、武器六项属性，连同碎片加减、调整模组、属性模组、异域和套装加成，都放在一起算。
 
-**免费使用，无需注册账号**
-计算器求解运算完全本地运行，支持登录Bungie账号快速导入已有护甲。
+完全免费，不需要注册账号。求解全程在本机运行；用在线版时可以登录 Bungie 账号同步库存，也可以直接把配装换到游戏里。
 
 [开始配装](https://migo-ovo.github.io/d2-armor-solver/app/) ·
 [使用说明](https://migo-ovo.github.io/d2-armor-solver/guide/) ·
 [下载 Windows 版](https://github.com/MIGO-OvO/d2-armor-solver/releases/latest) ·
 [项目门户](https://migo-ovo.github.io/d2-armor-solver/)
 
-## 选择使用方式
+## 获取方式
 
-| 版本 | 如何获取 | 库存来源 | 运行要求 |
+| 版本 | 入口 | 库存来源 | 说明 |
 | --- | --- | --- | --- |
-| 在线稳定版 | [直接打开](https://migo-ovo.github.io/d2-armor-solver/app/) | DIM CSV；配置好登录的部署支持 Bungie 同步 | 现代浏览器 |
-| 在线开发版 | [预览 develop](https://migo-ovo.github.io/d2-armor-solver/dev/app/) | DIM CSV / Bungie | 用于验证新改动，可能不稳定 |
-| Windows 桌面版 | [下载 x64 安装包](https://github.com/MIGO-OvO/d2-armor-solver/releases/latest/download/d2-armor-solver-windows-x64-setup.exe) | DIM CSV，不提供 Bungie 登录 | Windows 10/11 x64，预装 WebView2 |
-| 浏览器离线包 | [Actions 工件](https://github.com/MIGO-OvO/d2-armor-solver/actions/workflows/deploy-pages.yml)，或本地构建 | DIM CSV，不提供 Bungie 登录 | 解压后打开 `index.html`，推荐 Chrome / Edge |
+| 在线稳定版 | [直接打开](https://migo-ovo.github.io/d2-armor-solver/app/) | DIM CSV / Bungie 登录同步 | 打开浏览器就能用 |
+| 在线开发版 | [预览 develop](https://migo-ovo.github.io/d2-armor-solver/dev/app/) | DIM CSV / Bungie 登录同步 | 提前体验最新改动 |
+| Windows 桌面版 | [下载 x64 安装包](https://github.com/MIGO-OvO/d2-armor-solver/releases/latest/download/d2-armor-solver-windows-x64-setup.exe) | DIM CSV | Windows 10/11 x64，纯离线使用 |
+| 浏览器离线包 | [Actions 产物](https://github.com/MIGO-OvO/d2-armor-solver/actions/workflows/deploy-pages.yml) 或本地构建 | DIM CSV | 解压后打开 `index.html` |
 
-Windows 安装包不需要 Node.js、Rust 或本地服务器；不捆绑或自动安装 WebView2。
-建议使用 WebView2 120 或更新版本。安装器未签名，Windows 可能提示未知发布者；
-请只从本仓库 Release 下载。桌面版没有自动更新器，升级需重新下载安装包。
-更多要求见 [桌面版说明](docs/desktop.md)。
+Windows 桌面版需要系统预装 WebView2（建议 120 及以上）。安装包未做代码签名，Windows 可能会弹未知发布者提示，请从本仓库 Releases 下载。联网时应用会在后台检查 GitHub Release 新版本，断网时也能正常使用。更多细节见 [桌面版说明](docs/desktop.md)。
 
-浏览器免安装 ZIP **不是当前 Release 附件**：push 构建生成的 Actions 工件保留 14 天，
-下载通常需要登录 GitHub。解压工件中的 ZIP 后，用 `file://` 打开入口即可。
-该版本使用内嵌 Blob Worker 求解，支持取消；浏览器不支持 Worker 时会明确提示计算不可用。Firefox 的 `file://` 存储限制
-可能导致草稿和保存方案无法持久保留。DIM 导出链接可以离线生成，但打开 DIM 等外链需要联网。
+浏览器离线 ZIP 可以在 GitHub Actions 构建产物里下载（保留 14 天，需要登录 GitHub），也可以本地运行 `npm run build:offline` 生成。推荐使用 Chrome 或 Edge 打开；Firefox 对 `file://` 本地存储有限制，可能存不住草稿和方案。
+
+## 它能做什么
+
+- 按六维目标从零推导五件护甲框架、调整模组和属性模组，或者导入现有配装、锁住不想换的部位，只算需要替换的几件。
+- 导入 DIM 的 Armor CSV，或在在线版登录 Bungie 同步库存。同名异域的多件属性会自动对比；库存凑不齐时，会给出「已有 + 待刷」组合并标出还缺什么。
+- 每一维都支持精确、至少、至多、区间规则和优先级；同时把碎片增减、模组预算、异域护甲、异域职业物品双特性，以及 2 件 / 4 件 / 2+2 套装加成一起算进去。
+- 提供 Fast、Balanced、Deep 三档搜索深度，计算跑在 Web Worker 里，支持看进度和随时取消。
+- 本地保存和管理方案，一键导出 DIM 配装链接；在线版登录 Bungie 后可以直接把方案换到角色身上。
+- 界面和 [独立使用说明](https://migo-ovo.github.io/d2-armor-solver/guide/) 都支持简体中文、繁體中文和 English。
 
 ## 快速上手
 
-1. 选择职业。可直接进行理论求解，也可从 DIM 导出 Armor CSV 后导入；在线版还可登录 Bungie 同步库存。
-2. 选择「从零配装」或「优化现有配装」。后者可读取当前穿戴，也支持手动编辑五件护甲并固定不想替换的装备。
-3. 设置六维目标、每项的优先级与规则：精确、至少、至多或区间；填入碎片属性变化与模组预算。
-4. 按需要设置普通异域、异域职业物品特性和套装要求，再选择 Fast / Balanced / Deep 搜索。
-5. 查看方案列表与详情，区分已拥有和待刷取的护甲，核对每件的调整、模组及替换步骤。
-6. 保存方案，或导出 DIM 配装链接。在线 Bungie 库存方案只有满足执行条件时才可装备到游戏。
+1. 选好职业。可以直接做理论配装，也可以导入 DIM 导出的 Armor CSV，在线版还能登录 Bungie 同步库存。
+2. 选「从零配装」或「优化现有配装」。优化现有配装时，可以读取当前穿戴，也可以手动填五件护甲并锁住不想替换的部位。
+3. 填好六维目标、优先级和规则（精确、至少、至多或区间），再填上碎片属性变化和模组预算。
+4. 按需要设置普通异域、异域职业物品特性和套装要求，选好搜索深度开始计算。
+5. 在结果里对比不同方案，看清楚哪些已有、哪些要刷，以及每件护甲该装什么调整模组和属性模组。
+6. 保存方案、导出 DIM 链接，或者在在线版直接装备到游戏。
 
-完整操作、结果栏解释和 FAQ 见 [三语使用说明](https://migo-ovo.github.io/d2-armor-solver/guide/)
-（简体中文 / 繁體中文 / English）。
+关于游戏内直装：需要在线登录 Bungie 并授予写入权限，且角色在轨道、高塔等社交空间或处于离线状态。直装只换护甲和护甲模组，不碰武器，也不会改分支职业、星相和碎片，所以填入的碎片属性总和要和角色当前配置一致；异域职业物品必须用库存里已有的对应词条。如果中途某一步被 Bungie 接口拒绝，前面已经换上的部分不会自动回滚。
 
-## 当前能力
-
-- **从零配装**：推导五件护甲框架，计算可达范围、调整与模组分配，并展示目标差值。
-- **库存规划**：解析 DIM 实例与已安装调整/模组，比较同名异域的不同实例，生成已有组合或「已有 + 待刷」方案。
-- **异域与套装**：支持普通异域固定、待获取异域预留、异域职业物品特性，以及 2 件、4 件和 2+2 套装约束。
-- **替换规划**：保留固定件，在硬规则约束下寻找替换路径；已经满足目标时可保留现有护甲。
-- **统一结果工作区**：方案按达标情况与拥有度排序，提供五件详情、刷取需求、逐步替换和高级诊断。
-- **已保存方案**：搜索、载入、重命名与可撤销删除；过期快照提示重新求解，不自动删除方案。
-- **调整与达标优化**：允许不安装调整模组；同优先级先比较达标项数，再比较规则缺口，并分别优化调整数量与插槽改动成本。
-- **分阶段搜索**：支持进度、取消与预算选择；在线、桌面与 file:// 离线版通过 Web Worker 执行求解和库存匹配。
-- **三语界面**：简体中文、繁體中文、English，配套独立指南和响应式布局。
-
-## 如何理解求解结果
-
-V3.1 复用 Solver V3 的整数约束模型与结果证书。
-Fast / Balanced / Deep 只改变搜索预算和证明深度，不改变游戏规则。
-**找到可行方案，不等于证明全局最优；搜索用尽预算，也不等于无解。**
-
-| 结果状态 | 含义 |
-| --- | --- |
-| `EXACT_TARGET_PROVEN` | 返回方案的具体护甲、调整与模组可重算出精确目标 |
-| `RULE_FEASIBLE_PROVEN` | 返回方案已满足所有硬规则 |
-| `INFEASIBLE_PROVEN` | 已完成可信的搜索域证明，当前约束不可行 |
-| `SEARCH_LIMIT_REACHED` | 搜索未穷尽；可能已有可行方案，但不能据此声称无解或全局最优 |
-| `INVALID_INPUT` | 输入不符合模型要求，需要修正 |
-
-数学证明和游戏内执行状态分别展示：
-`VERIFIED` 表示执行证据完整且通过预检，`UNVERIFIED` 表示资料不足，
-`BLOCKED` 表示实例或插槽等预检受阻，`NOT_APPLICABLE` 用于不适用执行检查的理论结果。
-主六维展示数学总量；可安装总量属于执行诊断，不会覆盖数学结果。
-库存证明与全局搜索完成度也独立记录。
-
-模型、证明边界和搜索限制见 [架构说明](docs/architecture.md)、
-[一致性审计](docs/v3-consistency-audit.md) 与 [分阶段搜索](docs/staged-search.md)。
-
-### Bungie 装备到游戏的边界
-
-- 需要在线登录、可用的实际护甲实例与应用写入权限；CSV 或理论框架本身不提供完整执行证据。
-- 执行前核对职业、插槽、模组可用性、能量与固定调整；能量不足或不可写入的模组会提示跳过或受阻。
-- 自定义方案使用转移、穿戴、写入模组的 API 序列；中途失败可能已完成部分操作，并非整套原子事务。
-- 自定义方案保留当前分支职业、星相与碎片；只有碎片属性总和与角色当前配置一致时才允许直装。
-- 仅处理护甲与护甲模组，不处理武器；异域职业物品需要特性匹配的真实实例，不能改写随机词条。
-- 可读取并应用游戏内已保存配装；这不等于创建任意新的游戏内配装。
-- 活动中 Bungie 可能拒绝写入，请在轨道、社交空间或离线状态操作；最终以预检、API 响应与回读结果为准。
+Fast、Balanced、Deep 三档只影响搜索时间和深度，不改变游戏规则。如果搜索达到预算上限提前停止，拿到可行方案不代表没有更优解，没找到也不代表一定无解；数学配装结果和游戏内直装预检在界面里分开展示。算法细节见下文的技术文档。
 
 ## 本地开发
 
-需要 **Node.js 22.13.0 或更新版本**与 npm；CI 使用 Node.js 22，依赖以 `package-lock.json` 为准。
+需要 Node.js 22.13.0 及以上版本和 npm（CI 使用 Node.js 22）。
 
 ```bash
 git clone https://github.com/MIGO-OvO/d2-armor-solver.git
@@ -109,119 +65,78 @@ npm ci
 npm run dev
 ```
 
-打开终端给出的地址：根路径是门户，`/app/` 是求解器，`/guide/` 是使用说明。
-未配置 Bungie 环境变量也可开发和求解，只是不显示登录入口。
+打开终端输出的地址：`/` 是门户，`/app/` 是求解器，`/guide/` 是使用说明。本地开发不配 Bungie 环境变量也能跑，只是界面上不显示登录入口。
 
 | 命令 | 用途 |
 | --- | --- |
-| `npm run build` / `npm run preview` | 构建到 `dist/` / 预览生产构建 |
-| `npm run build:offline` | 构建到 `dist-offline/`，入口可通过 `file://` 打开 |
-| `npm run check` | ESLint、Node 测试、替换规划回归、生产构建 |
+| `npm run build` / `npm run preview` | 构建 `dist/` 或预览生产包 |
+| `npm run build:offline` | 构建 `dist-offline/` 离线版 |
+| `npm run check` | 跑 ESLint、Node 测试、替换规划回归和生产构建 |
 | `npm run test:consistency` | 见证一致性与 V3 差分测试 |
-| `npm run test:browser` | 构建并运行浏览器 smoke 与布局回归 |
-| `npm run verify:offline` | 构建并验证 `file://` 离线版本 |
-| `npm run benchmark:v3` / `npm run benchmark:inventory` | V3 / 真实规模合成库存性能测试 |
+| `npm run test:browser` | 构建并跑浏览器 smoke 与布局回归 |
+| `npm run verify:offline` | 构建并验证 `file://` 离线版 |
+| `npm run benchmark:v3` / `npm run benchmark:inventory` | V3 与真实规模合成库存性能测试 |
 | `npm run desktop:dev` | 启动 Tauri 桌面开发环境 |
-| `npm run desktop:test` | 桌面前端构建与浏览器契约验证 |
+| `npm run desktop:test` | 桌面前端构建与浏览器契约测试 |
 | `npm run desktop:build` | 构建 Windows x64 NSIS 安装包 |
 
-浏览器测试需要本机 Chrome / Edge；无法自动发现时设置 `CHROME_PATH`。
-桌面原生构建还需要 Rust stable MSVC、Visual Studio C++ Build Tools 与 Windows SDK。
-安装包输出到 `src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/`；
-原生检查和断网验收步骤见 [桌面版说明](docs/desktop.md)。
+浏览器测试需要本机装有 Chrome 或 Edge，自动检测不到时可以设置 `CHROME_PATH`。构建 Windows 安装包还需要 Rust stable（MSVC）、Visual Studio C++ Build Tools 和 Windows SDK，产物输出到 `src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/`。
 
 ## 项目结构
 
 ```text
 d2-armor-solver/
 ├── index.html              # 门户入口
-├── app/                    # 共享求解器 HTML 模板
+├── app/                    # 求解器页面模板
 ├── guide/                  # 独立使用说明入口
 ├── src/
 │   ├── app.mjs             # 界面状态与结果编排
 │   ├── core/               # 约束、求解、DIM、Bungie、存储与内置数据
-│   ├── workers/            # Worker 执行入口
+│   ├── workers/            # Web Worker 入口
 │   └── styles/             # 门户、工作台与指南样式
-├── desktop/                # React + TypeScript 桌面壳与共享界面桥接
-├── src-tauri/              # Rust + Tauri 2、权限与安装器配置
-├── asset/                  # SVG 品牌开屏、图标和静态资源
-├── scripts/                # 构建、数据生成、回归与性能测量
-├── tests/                  # 算法、库存、执行契约与测试样本
-├── docs/                   # 架构、算法审计、基准与发布说明
-└── .github/workflows/      # 校验、双渠道 Pages 与 Windows 发布
+├── desktop/                # React + TypeScript 桌面壳与界面桥接
+├── src-tauri/              # Rust + Tauri 2 配置与安装器
+├── asset/                  # 品牌图标与静态资源
+├── scripts/                # 构建、数据生成、回归与性能脚本
+├── tests/                  # 算法、库存与执行契约测试
+├── docs/                   # 架构、审计、基准与发布说明
+└── .github/workflows/      # CI 校验、GitHub Pages 与 Windows 发布
 ```
 
-网页版是原生 JavaScript / HTML / CSS + Vite 静态应用。
-桌面版使用 React 外壳挂载共享模板与求解模块，不是另一套算法，也没有将求解迁移到 Rust。
+网页版用原生 JavaScript / HTML / CSS 加 Vite 构建；Windows 桌面版用 Tauri 2 和 React 外壳挂载同一套界面模板和求解器。
 
-## 部署与分支
+## 部署与 Bungie 登录配置
 
-日常开发在 `develop`，稳定版本在 `main`。
-[Pages 工作流](.github/workflows/deploy-pages.yml) 在这两个分支 push 时分别校验、构建，
-将稳定版放在根路径、开发版放在 `/dev/`，合并发布到同一个 GitHub Pages 站点。
-每个分支的 push 还生成浏览器离线 ZIP 工件，保留 14 天。
+日常开发合入 `develop`，稳定版在 `main`。两个分支 push 时都会触发 [Pages 工作流](.github/workflows/deploy-pages.yml)，把稳定版部署到根路径、开发版部署到 `/dev/`，同时生成保留 14 天的浏览器离线 ZIP 产物。发布 GitHub Release 时，[Windows 工作流](.github/workflows/desktop-windows.yml) 会自动构建并上传 Windows 安装包；[校验工作流](.github/workflows/validate.yml) 负责跑测试、基准和各端检查。
 
-[Windows 工作流](.github/workflows/desktop-windows.yml) 在相关代码改动、PR 或手动触发时构建，
-并在 Release 发布时附加 Windows 安装包。**Release 不会通过 Pages 工作流附加浏览器 ZIP。**
-[校验工作流](.github/workflows/validate.yml) 覆盖 check、V3 benchmark、浏览器、离线与桌面前端验证。
+自托管可以直接把 `npm run build` 生成的 `dist/` 放到任意静态空间，也可以在登录 Cloudflare 后运行 `npx wrangler login && npm run deploy` 发布。
 
-其他静态托管可使用 `npm run build` 的 `dist/`。
-仓库也提供 Cloudflare Static Assets 配置，运行 `npx wrangler login` 后可用 `npm run deploy` 发布；
-未配置和登记对应来源时不启用 Bungie 登录。
+如果要启用 Bungie 登录，在构建环境变量（或 GitHub Actions Secrets）里填入 `BUNGIE_API_KEY`、`BUNGIE_OAUTH_CLIENT_ID` 和 `BUNGIE_OAUTH_CLIENT_SECRET`，并在 Bungie 开发者后台登记站点 Origin（只填协议、域名和端口，不带路径）、回调地址（稳定版为 `https://migo-ovo.github.io/d2-armor-solver/app/`，本地为 `http://localhost:5173/app/`），以及 `MoveEquipDestinyItems` 权限。开发版授权通过稳定版回调转发到 `/dev/app/`，离线版和桌面版不注入这些凭证。
 
-### Bungie 部署配置与安全注意事项
-
-当前构建读取 `BUNGIE_API_KEY`、`BUNGIE_OAUTH_CLIENT_ID`、
-`BUNGIE_OAUTH_CLIENT_SECRET`；Pages 工作流从同名 GitHub Actions Secrets 注入。
-Bungie 应用需要登记实际 Origin 和回调路径，并为装备操作启用 `MoveEquipDestinyItems`。
-稳定站点回调为 `https://migo-ovo.github.io/d2-armor-solver/app/`；
-本地开发回调为 `http://localhost:5173/app/`。
-Origin 只包含协议、主机与端口，不含路径。
-
-双渠道发布共用配置：开发版授权通过稳定回调转发到 `/dev/app/`，并继续校验 OAuth state。
-离线与桌面构建不启用这些凭证。
-
-**安全限制：当前实现将 OAuth client secret 编译进静态前端，访问者能够读取它。**
-GitHub Secrets 只能保护构建前的值，不能让已发布的浏览器代码保密。
-不要将这个部署方式视为能保守 confidential client secret 的架构；
-生产部署应先评估 OAuth 安全方案，需要保密的令牌交换应放在可信服务端。
-不要向源码、Issue 或日志提交真实凭证、授权码或访问令牌。本次文档说明不改变现有认证实现。
+注意：当前静态前端会在构建时把 `BUNGIE_OAUTH_CLIENT_SECRET` 打包进浏览器代码，访客可以直接读到。如果自托管环境需要保密 client secret，应把令牌交换放到后端服务里。
 
 ## 数据与隐私
 
-- 求解在本机运行，不向本项目服务器上传目标、CSV 或方案；Bungie 登录、同步与装备会访问 Bungie 服务。
-- 草稿、偏好与已保存方案使用本地存储。**清除站点或桌面应用数据会丢失这些内容。**
-- 同源的稳定版与开发版共享语言偏好和已保存方案，草稿、计算模式与 OAuth 状态按渠道隔离。
-- 桌面 WebView、不同浏览器与其他部署来源不自动共享或迁移数据。
-- 护甲、模组、套装与碎片目录来自 Bungie Manifest，静态数据随项目版本更新，不保证即时跟随游戏热修。
+- 求解完全在本地进行，不会把目标、CSV 或配装上传到本项目服务器；使用 Bungie 登录、同步或直装时，请求直接发往 Bungie 官方接口。
+- 草稿、偏好和已保存方案存在本地存储里。清理浏览器站点数据或桌面应用数据会清空这些内容；同源的稳定版和开发版共享语言与已保存方案，但不同浏览器、不同域名以及桌面版之间不会自动同步。
+- 护甲、模组、套装和碎片数据来自 Bungie Manifest，随项目版本更新。
 
-## 版本与技术文档
+## 文档与版本
 
-当前源码版本为 **v3.1.8**：全面重构求解结果中的“高级信息”可读性（将原始 JSON 签名收纳入可复制折叠抽屉，中文化诊断/覆盖状态与逐件 6 维复算表），重构异域职业物品约束为底部通栏配置条以消除左右大片留白，并消除顶部“同步库存”按钮在 10 秒自动刷新时的布局抖动。
-
-- [v3.1.8 发布说明](docs/release-notes-v3.1.8.md) · [v3.1.7 发布说明](docs/release-notes-v3.1.7.md) · [v3.1.6 发布说明](docs/release-notes-v3.1.6.md) · [v3.1.5 发布说明](docs/release-notes-v3.1.5.md) · [v3.1.4 发布说明](docs/release-notes-v3.1.4.md) · [全部 Release](https://github.com/MIGO-OvO/d2-armor-solver/releases)
-- [V3.1 优化与测量方法](docs/solver-v31-optimization.md) · [原始基准数据](docs/benchmarks/solver-v31.json)
-- [算法优化说明](docs/algorithm-optimization.zh-CN.md) · [并行库存验证](docs/parallel-inventory-validation.md)
-
-基准结果用于比较特定数据集与设备上的实现，不代表所有库存的响应时间或全局最优保证。
+- [全部 Release](https://github.com/MIGO-OvO/d2-armor-solver/releases)（[v3.1.8](docs/release-notes-v3.1.8.md) · [v3.1.7](docs/release-notes-v3.1.7.md) · [v3.1.6](docs/release-notes-v3.1.6.md) · [v3.1.5](docs/release-notes-v3.1.5.md) · [v3.1.4](docs/release-notes-v3.1.4.md)）
+- [架构说明](docs/architecture.md) · [分阶段搜索](docs/staged-search.md) · [一致性审计](docs/v3-consistency-audit.md) · [桌面版说明](docs/desktop.md)
+- [V3.1 优化与测量](docs/solver-v31-optimization.md) · [算法优化说明](docs/algorithm-optimization.zh-CN.md) · [并行库存验证](docs/parallel-inventory-validation.md) · [原始基准数据](docs/benchmarks/solver-v31.json)
 
 ## 反馈与贡献
 
-通过 [GitHub Issues](https://github.com/MIGO-OvO/d2-armor-solver/issues) 报告问题。
-计算问题请提供版本/渠道、浏览器与系统、六维目标和规则、碎片与模组预算、
-异域/套装/固定件设置，以及预期与实际结果。可附脱敏的最小 CSV 样本，**不要附 OAuth 令牌或完整认证响应**。
+遇到问题请提 [GitHub Issue](https://github.com/MIGO-OvO/d2-armor-solver/issues)。如果是计算结果异常，麻烦附上版本、浏览器和系统、六维目标与规则、异域/套装设置，以及脱敏后的最小 CSV 样本（不要贴 OAuth 令牌）。
 
-贡献前运行 `npm run check` 和 `npm run test:browser`；
-涉及离线或桌面功能时补跑对应验证。建议以 `develop` 为目标分支提交 PR。
+提 PR 前请运行 `npm run check` 和 `npm run test:browser`，改动涉及离线或桌面端时补跑对应验证。PR 请以 `develop` 为目标分支。
 
-维护者：[@MIGO-OvO](https://github.com/MIGO-OvO) · 反馈群：1104108070。
+维护者：[@MIGO-OvO](https://github.com/MIGO-OvO) · QQ 反馈群：1104108070。
 
 ## 许可与致谢
 
-代码采用 [MIT License](LICENSE)。
-感谢 [liheng-Huang](https://github.com/liheng-Huang/d2-armor-solver) 提供原始项目，
-[Destiny Item Manager](https://destinyitemmanager.com/) 提供 CSV 导出与配装工作流，
-以及 Bungie 提供 Manifest 与游戏数据 API。
+代码采用 [MIT License](LICENSE)。感谢 [liheng-Huang](https://github.com/liheng-Huang/d2-armor-solver) 提供原版项目，[Destiny Item Manager](https://destinyitemmanager.com/) 提供 CSV 导出与配装生态，以及 Bungie 提供 Manifest 与游戏数据 API。
 
-Destiny、Destiny 2、相关商标和游戏美术归 Bungie 及相应权利人所有。
-本项目为社区工具，与 Bungie 或 DIM 无隶属关系，也未获其官方认可。
+Destiny、Destiny 2 相关商标和游戏素材归 Bungie 及相应权利人所有。本项目是社区工具，与 Bungie 或 DIM 没有官方关联。

@@ -89,7 +89,7 @@ const translations = {
     solve: "Build from scratch",
     upgrade: "Optimize loadout",
     help: "Help",
-    saved: "Saved plans",
+    saved: "Saved loadouts",
     import: "Import DIM CSV",
     parameters: "Parameters",
     results: "View results",
@@ -344,7 +344,12 @@ export function DesktopApp() {
           data-tauri-drag-region=""
           onDoubleClick={handleToggleMaximize}
         >
-          <span className="desktop-mark" aria-hidden="true">T5</span>
+          <span className="desktop-mark" aria-hidden="true">
+            <svg className="brand-prism-svg" viewBox="0 0 256 256" aria-hidden="true" focusable="false">
+              <path fill="#F0EDE6" d="M138 24L232 118H180L138 76ZM232 138L138 232V180L180 138ZM118 232L24 138H76L118 180ZM24 118L118 24V76L76 118Z" />
+              <path fill="#F4B53D" d="M128 94L162 128L128 162L94 128Z" />
+            </svg>
+          </span>
           <strong className="desktop-title-text">{t.title}</strong>
           <span className="desktop-offline">{t.offline}</span>
         </div>
