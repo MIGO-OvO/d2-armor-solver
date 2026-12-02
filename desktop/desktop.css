@@ -46,12 +46,15 @@ body {
   width: 28px;
   height: 28px;
   flex: 0 0 auto;
-  background: #f4b53d;
-  color: #111215;
-  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
-  font-size: .875rem;
-  font-weight: 900;
-  letter-spacing: -0.04em;
+  padding: 3px;
+  background: #0c0d10;
+  border: 1px solid #2e3240;
+}
+
+.desktop-mark .brand-prism-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 .desktop-title-text {

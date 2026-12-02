@@ -1367,7 +1367,7 @@ function buildNearestSuggestionHTML(suggestion) {
     <div>${l(
       '建议先使用这组可实际达成的六维目标：',
       '建議先使用這組可實際達成的六維目標：',
-      'Try this reachable six-stat target instead:'
+      'Try this reachable stat target instead:'
     )}</div>
     <strong>${joinLocalized(values)}</strong>
     <div style="margin-top:4px;color:var(--text-dim);">${l(
@@ -1479,7 +1479,7 @@ async function updateRealtimeRanges() {
     showInvalidCombinationHints(locks);
     summary.innerHTML = `<div class="range-panel">
       <div class="range-panel-head">
-        <div class="range-panel-title">${l('当前六维组合不可达','目前六維組合不可達','Current six-stat target is unreachable')}</div>
+        <div class="range-panel-title">${l('当前六维组合不可达','目前六維組合不可達','Current stat targets are unreachable')}</div>
         <div class="range-panel-caption">${l('请调整锁定值或应用下方建议','請調整鎖定值或套用下方建議','Adjust the locked values or apply the suggestion below')}</div>
       </div>
       <div class="msg error" style="margin:0;">
@@ -3579,7 +3579,7 @@ function editBungieSavedLoadout(characterId, loadoutIndex) {
 function bungiePlanErrorMessage(error) {
   const code = error?.code;
   if (code === 'duplicatePiece') return l('护甲实例或穿戴槽位重复，请重新选择方案。', '防具實例或穿著欄位重複，請重新選擇方案。', 'Duplicate armor instance or equipment slot. Select another plan.');
-  if (code === 'missingPieces') return l('完整应用需要五件护甲；可先收集已有护甲。', '完整套用需要五件防具；可先收集已有防具。', 'Full application needs five pieces; collect owned pieces first.');
+  if (code === 'missingPieces') return l('完整应用需要五件护甲；可先收集已有护甲。', '完整套用需要五件防具；可先收集已有防具。', 'Equipping the full loadout needs all five armor pieces; collect owned pieces first.');
   if (code === 'notOwnedInstance') return l('无法在最新库存中找到这件护甲，请同步库存后重新选择。', '無法在最新庫存中找到這件防具，請同步庫存後重新選擇。', 'This armor is missing from the latest inventory. Sync and select it again.');
   if (code === 'inventoryFull') return l('对应护甲槽位已满，且没有可安全移入保险库的备用件。', '對應防具欄位已滿，且沒有可安全移入保管庫的備用件。', 'This armor slot is full and has no safe move-aside item.');
   if (code === 'vaultFull') return l('保险库没有足够中转空间，请先腾出空间。', '保管庫沒有足夠中轉空間，請先騰出空間。', 'The vault needs free space for these transfers.');
@@ -4398,8 +4398,8 @@ function applyEquippedLoadout() {
       ? `已依目前穿戴（${getClassLabel(importClassFilter)}）填入 ${items.length} 件防具，並辨識了目前相位/碎片的數值調整；六維目標已設為目前六維。`
       : `已依目前穿戴（${getClassLabel(importClassFilter)}）填入 ${items.length} 件防具；六維目標已設為目前六維。`,
     fragmentsApplied
-      ? `Filled ${items.length} armor pieces from the equipped loadout (${getClassLabel(importClassFilter)}), recognized the current Aspect/Fragment stat adjustments, and set the six-stat targets to the current stats.`
-      : `Filled ${items.length} armor pieces from the equipped loadout (${getClassLabel(importClassFilter)}) and set the six-stat targets to the current stats.`
+      ? `Filled ${items.length} armor pieces from the equipped loadout (${getClassLabel(importClassFilter)}), recognized the current Aspect/Fragment stat modifiers, and set your stat targets to your current stats.`
+      : `Filled ${items.length} armor pieces from the equipped loadout (${getClassLabel(importClassFilter)}) and set your stat targets to your current stats.`
   ), "info");
 }
 
@@ -5514,7 +5514,7 @@ function renderUpgradeAnalysis(analysis, scroll = false) {  if (!analysis) retur
           '搜尋時間內尚未找到全部達標的搭配。下面是目前找到的最佳方案，仍可能存在更好的搭配；保留目前防具重排調校與模組還差 ' + analysis.baseline.metrics.shortfall + ' 點。',
           'The bounded search has not found a loadout meeting all six targets. The result below is current-best, not a proof of global optimality or infeasibility; keeping current armor leaves ' + analysis.baseline.metrics.shortfall + ' points short.'),
       outcome: reached
-        ? l('六维都达标','六維都達標','All six targets met')
+        ? l('六维都达标','六維都達標','All stat targets met')
         : l(`还差 ${plan.metrics.shortfall} 点`, `還差 ${plan.metrics.shortfall} 點`, `${plan.metrics.shortfall} points short`),
       outcomeNote: l(
         `最少替换 ${plan.replacementCount} 件 · 保留 ${kept} / 5 件`,
@@ -6099,7 +6099,7 @@ function renderResultWorkspace(allEntries, view, index) {
           ? `<p class="plan-empty">${l(
             "选择左侧任意方案查看五件护甲明细。",
             "選擇左側任意方案查看五件防具明細。",
-            "Select any plan on the left to see its five-piece armor detail.",
+            "Select any loadout on the left to see its armor breakdown.",
           )}</p>`
           : renderSelectedLoadout(view[index], index)}
       </section>
@@ -6475,7 +6475,7 @@ function renderInventoryBungieEquip(entry, index) {
       <small>${l('数值方案与实际执行分别检查', '數值方案與實際執行分別檢查', 'Plan validation and game readiness are checked separately')}</small></div>
     ${renderBungieTargetSummary()}
     <div class="bungie-equip-controls">
-      <button id="bungieEquipButton" type="button" class="btn-solve" onclick="equipInventorySolution(${index})" ${canInspect && unified?.kind === 'inventory' ? '' : 'disabled'}>${icon('check')}${l('检查并完整应用', '檢查並完整套用', 'Review full application')}</button>
+      <button id="bungieEquipButton" type="button" class="btn-solve" onclick="equipInventorySolution(${index})" ${canInspect && unified?.kind === 'inventory' ? '' : 'disabled'}>${icon('check')}${l('检查并完整应用', '檢查並完整套用', 'Review & equip loadout')}</button>
       <button type="button" class="btn" onclick="equipInventorySolution(${index},'equip')" ${canInspect ? '' : 'disabled'}>${l(`仅穿戴已有 ${ownedCount} 件`, `僅穿著已有 ${ownedCount} 件`, `Equip ${ownedCount} owned pieces only`)}</button>
       <button type="button" class="btn" onclick="equipInventorySolution(${index},'collect')" ${canInspect ? '' : 'disabled'}>${l(`仅收集已有 ${ownedCount} 件`, `僅收集已有 ${ownedCount} 件`, `Collect ${ownedCount} owned pieces only`)}</button>
     </div>
@@ -6668,7 +6668,7 @@ function renderArmorRow(row, entry) {
 
 function renderArmorLoadoutTable(rows, entry) {
   if (!Array.isArray(rows) || rows.length === 0) return "";
-  return `<div class="armor-table" role="table" aria-label="${l("五件护甲明细", "五件防具明細", "Five-piece armor detail")}">
+  return `<div class="armor-table" role="table" aria-label="${l("五件护甲明细", "五件防具明細", "Armor breakdown")}">
     <div class="armor-table-head" role="row">
       <span role="columnheader">${l("槽位", "部位", "Slot")}</span>
       <span role="columnheader">${l("护甲", "防具", "Armor")}</span>
@@ -7937,7 +7937,7 @@ function renameBuild(index) {
   nameInput.value = String(build.name ?? '');
   if (summaryEl) summaryEl.textContent = savedBuildSubtitle(build);
   const title = dialog.querySelector('h2');
-  if (title) title.textContent = l('重命名方案', '重新命名方案', 'Rename plan');
+  if (title) title.textContent = l('重命名方案', '重新命名方案', 'Rename loadout');
   closeOverlays();
   setOverlay('saveBuildDialog', true);
   document.body.classList.add('has-overlay');
@@ -8027,7 +8027,7 @@ function submitSaveBuild(event) {
   showToast(l(
     `已保存「${name}」。可在右上角「已保存方案」中载入。`,
     `已儲存「${name}」。可在右上角「已儲存方案」中載入。`,
-    `Saved "${name}". Open it any time from "Saved plans" in the top-right corner.`,
+    `Saved "${name}". Open it any time from "Saved loadouts" in the top-right corner.`,
   ));
   return false;
 }
@@ -8119,7 +8119,7 @@ function loadBuild(build) {
     document.getElementById('messages').innerHTML = '<div class="msg warn">' + l(
       '旧版本方案：已载入目标与约束，请重新求解。',
       '舊版本方案：已載入目標與限制，請重新求解。',
-      'This saved plan predates the current format. Its targets and constraints are loaded — solve again.',
+      'This saved loadout predates the current format. Its targets and constraints are loaded; solve again.',
     ) + '</div>';
     commit();
     return;
@@ -8196,7 +8196,7 @@ function clearAllBuilds() {
   if (!confirm(l(
     `确定清空全部 ${builds.length} 个已保存方案？此操作不可撤销。`,
     `確定清除全部 ${builds.length} 個已儲存方案？此操作無法復原。`,
-    `Clear all ${builds.length} saved plans? This cannot be undone.`,
+    `Clear all ${builds.length} saved loadouts? This cannot be undone.`,
   ))) return;
   if (!buildRepository.clearSavedBuilds()) {
     showSavedBuildStatus(l(
@@ -8208,7 +8208,7 @@ function clearAllBuilds() {
   }
   clearSavedBuildStatus();
   renderSavedBuilds();
-  showToast(l('已清空全部方案。', '已清除全部方案。', 'All saved plans cleared.'));
+  showToast(l('已清空全部方案。', '已清除全部方案。', 'All saved loadouts cleared.'));
 }
 
 // One compact line per saved plan: when it was saved, what kind of plan it is,
@@ -8265,7 +8265,7 @@ function renderSavedBuilds() {
     list.innerHTML = `<p class="saved-empty">${l(
       '还没有保存的方案。求解后在方案详情里点「保存」即可。',
       '還沒有儲存的方案。求解後在方案詳情裡點「儲存」即可。',
-      'No saved plans yet. Solve a loadout and use "Save" in the plan detail.',
+      'No saved loadouts yet. Solve a loadout and use "Save" in the loadout details.',
     )}</p>`;
     return;
   }

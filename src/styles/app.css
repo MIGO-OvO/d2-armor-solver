@@ -7077,11 +7077,15 @@ input,
   flex: 0 0 auto;
   display: grid;
   place-items: center;
-  background: var(--accent);
-  color: var(--accent-ink);
-  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
-  font-size: 1rem;
-  font-weight: 900;
+  padding: 5px;
+  background: #0c0d10;
+  border: 1px solid var(--border);
+}
+
+.bh-mark .brand-prism-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 .bh-brand-copy {

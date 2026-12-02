@@ -1,4 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <rect width="512" height="512" rx="112" fill="#0f1117"/>
-  <path d="M120 144h272v64H288v184h-64V208H120z" fill="#f4b53d"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="title">
+  <title id="title">D2 Armor Solver desktop icon</title>
+  <rect width="512" height="512" rx="112" fill="#111215"/>
+  <g id="symbol">
+    <path fill="#F0EDE6" d="M270.4 106.24 L405.76 241.6 H330.88 L270.4 181.12 Z  M405.76 270.4 L270.4 405.76 V330.88 L330.88 270.4 Z  M241.6 405.76 L106.24 270.4 H181.12 L241.6 330.88 Z  M106.24 241.6 L241.6 106.24 V181.12 L181.12 241.6 Z"/>
+    <path fill="#F4B53D" d="M256 207.04 L304.96 256 L256 304.96 L207.04 256 Z"/>
+  </g>
 </svg>
