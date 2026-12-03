@@ -470,8 +470,14 @@ body {
 }
 
 @media (max-width: 1239px) {
-  .desktop-solver .advanced-constraints-body.bh-constraints-grid {
+  .desktop-solver .advanced-constraints-body.bh-constraints-grid,
+  body.is-upgrade-mode .desktop-solver .advanced-constraints-body.bh-constraints-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+  body.is-upgrade-mode .desktop-solver #classConstraintCell,
+  body.is-upgrade-mode .desktop-solver #setConstraintCell {
+    grid-column: auto;
+    grid-row: auto;
   }
   .desktop-solver .bh-constraint-cell {
     border-right: 0 !important;

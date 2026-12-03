@@ -35,7 +35,7 @@ export async function mountSolver(host: HTMLElement, languageHost: HTMLElement) 
   // over the whole window; they are moved only so the output column owns every
   // non-input surface the renderer produces.
   for (const selector of ["#overlayScrim", "#savedBuildsDrawer",
-    "#saveBuildDialog", "#toastStack"]) {
+    "#saveBuildDialog", "#setEffectsDialog", "#toastStack"]) {
     const node = main.querySelector(selector);
     if (!node) throw new Error(`Missing solver overlay: ${selector}`);
     output.append(node);

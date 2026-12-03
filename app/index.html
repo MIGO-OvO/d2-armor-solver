@@ -495,6 +495,19 @@
     </form>
   </div>
 
+  <div class="modal modal--set-effects" id="setEffectsDialog" role="dialog" aria-modal="true" aria-labelledby="setEffectsDialogTitle" hidden onclick="if (event.target === this) closeOverlays()">
+    <div class="modal-card set-effects-dialog-card">
+      <header class="set-effects-dialog-head">
+        <div class="set-effects-dialog-title-group">
+          <h2 id="setEffectsDialogTitle" data-i18n="setEffectsDialogTitle">套装效果</h2>
+          <span class="bh-constraint-badge" id="setEffectsDialogBadge"></span>
+        </div>
+        <button type="button" class="icon-btn" onclick="closeOverlays()" aria-label="关闭窗口" data-i18n-aria="closeLabel"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-close"/></svg></button>
+      </header>
+      <div class="set-effects-dialog-body" id="setEffectsDialogBody"></div>
+    </div>
+  </div>
+
   <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="false"></div>
 
   <div class="footer" data-i18n-html="footerContent">

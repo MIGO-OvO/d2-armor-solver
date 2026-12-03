@@ -5,6 +5,17 @@
   --super: #ffe566; --class: #c97df5; --weapons: #f4b53d;
 }
 * { margin: 0; padding: 0; box-sizing: border-box; }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
 body {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif;
   background: var(--bg); color: var(--text); min-height: 100vh; line-height: 1.6; font-size: 15px;
@@ -6375,6 +6386,77 @@ body.has-overlay { overflow: hidden; }
 .modal-status:empty { display: none; }
 .modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
 
+.modal--set-effects .set-effects-dialog-card {
+  width: min(740px, calc(100vw - 32px));
+  max-height: min(80vh, 720px);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0;
+  background: var(--sheet);
+  border-color: var(--border-strong, var(--border));
+  overflow: hidden;
+}
+.set-effects-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+.set-effects-dialog-title-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  min-width: 0;
+}
+.set-effects-dialog-head h2 {
+  margin: 0;
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 800;
+}
+.set-effects-dialog-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 18px 20px;
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+.set-effects-dialog-body .set-requirement-preview {
+  margin-top: 0;
+}
+.set-effects-dialog-section {
+  display: grid;
+  gap: 10px;
+}
+.set-effects-dialog-section + .set-effects-dialog-section {
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+.set-effects-dialog-subtitle {
+  margin: 0;
+  color: var(--text-dim);
+  font-size: .8125rem;
+  font-weight: 750;
+  letter-spacing: .02em;
+}
+.set-effects-dialog-empty {
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px dashed var(--border);
+  background: var(--surface);
+  color: var(--text-dim);
+  font-size: .875rem;
+  line-height: 1.6;
+}
+
 .toast-stack {
   position: fixed;
   z-index: 63;
@@ -6486,6 +6568,18 @@ body.has-overlay { overflow: hidden; }
   .side-drawer-body { padding: 12px 14px; }
   .toast-stack { left: 12px; right: 12px; width: auto; bottom: 12px; }
   .modal-card { padding: 16px; }
+  .modal--set-effects .set-effects-dialog-card {
+    width: calc(100vw - 24px);
+    max-height: 84vh;
+    padding: 0;
+  }
+  .set-effects-dialog-head,
+  .set-effects-dialog-body {
+    padding-inline: 14px;
+  }
+  .set-effects-dialog-body .set-active-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .upgrade-recommendation { font-size: 1.375rem; }
 }
 /* Per-piece verification data is a Level-4 diagnostic: it keeps its own
@@ -7033,6 +7127,8 @@ input,
 .range-advice,
 .constraint-panel,
 .set-preview-card,
+.set-active-card,
+.set-effects-trigger,
 .bungie-sync-button,
 .bungie-account-menu > summary,
 .bungie-account-popover,
@@ -7374,14 +7470,30 @@ input,
 #exoticConstraintCell { grid-column: 2; grid-row: 1; }
 #setConstraintCell { grid-column: 3; grid-row: 1; }
 
+body.is-upgrade-mode .advanced-constraints-body.bh-constraints-grid {
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+}
+body.is-upgrade-mode #exoticConstraintCell,
+body.is-upgrade-mode #exoticSettingsBody {
+  display: none !important;
+}
+body.is-upgrade-mode #classConstraintCell {
+  grid-column: 1;
+  grid-row: 1;
+}
+body.is-upgrade-mode #setConstraintCell {
+  grid-column: 2;
+  grid-row: 1;
+}
+
 .bh-constraint-cell {
-  padding: 20px 24px !important;
+  padding: 16px 24px !important;
   margin: 0 !important;
   border: 0 !important;
   border-right: 1px solid var(--border) !important;
   background: transparent !important;
   display: grid;
-  gap: 14px;
+  gap: 12px;
   align-content: start;
   min-width: 0;
 }
@@ -7702,8 +7814,16 @@ input,
   min-width: 0;
 }
 
+.upgrade-set-effects .set-requirement-head:has(#setReqALabel:not([hidden])) select {
+  max-width: none;
+}
+
 .bh-constraint-cell .import-class-select {
+  display: inline-flex;
+  align-items: center;
+  min-height: 0;
   margin: 0;
+  gap: 0;
 }
 
 .bh-constraint-cell .import-class-select select {
@@ -7722,6 +7842,45 @@ input,
   justify-content: space-between;
   gap: 8px 14px;
   margin-top: 2px;
+}
+
+.set-status-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.set-effects-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 1.95rem;
+  padding: 3px 10px;
+  border: 1px solid var(--border);
+  background: var(--control);
+  color: var(--text-soft);
+  font-size: .8125rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.set-effects-trigger:hover {
+  background: var(--control-hover);
+  color: var(--text);
+  border-color: color-mix(in oklab, var(--accent) 45%, var(--border));
+}
+
+.set-effects-trigger.has-effects {
+  border-color: color-mix(in oklab, var(--accent) 42%, var(--border));
+  color: var(--accent);
+}
+
+.set-effects-trigger:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 /* ===== Band 2: Fragments + Area Strip + 3x2 Target Matrix + Mods Bar ===== */
@@ -8407,12 +8566,15 @@ input,
 
 /* ===== Responsive Breakpoints ===== */
 @media (max-width: 1180px) {
-  .advanced-constraints-body.bh-constraints-grid {
+  .advanced-constraints-body.bh-constraints-grid,
+  body.is-upgrade-mode .advanced-constraints-body.bh-constraints-grid {
     grid-template-columns: minmax(0, 1fr);
   }
   #classConstraintCell,
   #exoticConstraintCell,
   #setConstraintCell,
+  body.is-upgrade-mode #classConstraintCell,
+  body.is-upgrade-mode #setConstraintCell,
   .bh-exotic-tray {
     grid-column: auto;
     grid-row: auto;

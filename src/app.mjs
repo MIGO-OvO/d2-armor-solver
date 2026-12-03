@@ -2858,7 +2858,7 @@ function updateAdvancedConstraintsSummary() {
   const el = document.getElementById('advancedConstraintsSummary');
   if (!el) return;
   const parts = [];
-  const exotic = describeFixedExoticConstraint();
+  const exotic = calculatorMode === 'solve' ? describeFixedExoticConstraint() : '';
   if (exotic) parts.push(l(`异域：${exotic}`, `異域：${exotic}`, `Exotic: ${exotic}`));
   if (setRequirement && setRequirement.type !== 'none') {
     const label = formatSetRequirementLabel(setRequirement);
@@ -4558,24 +4558,107 @@ function renderSetRequirementPreview(language, ownedSetCounts) {
   }).join("")}</div>`;
 }
 
-function renderSetEffects() {
-  const el = document.getElementById("upgradeSetEffects");
-  if (!el) return;
-  const restoreDetails = preserveDisclosureState(el);
-  const language = getPageLanguage();
-  // Scratch mode has no current five-piece loadout. Do not leak the last
-  // upgrade draft's active bonuses into the shared set picker.
-  const currentHashes = calculatorMode === "upgrade"
-    ? (upgradeBuildState || []).map(piece => piece?.hash).filter(Boolean)
-    : [];
-  const active = getActiveSetBonuses(currentHashes, language);
-  // Owned pieces per set from the imported list, for the picker labels.
+function getOwnedSetCounts() {
   const ownedSetCounts = new Map();
   for (const item of importedInventory) {
     if (importClassFilter && item?.classId === importClassFilter && item?.setHash) {
       ownedSetCounts.set(item.setHash, (ownedSetCounts.get(item.setHash) || 0) + 1);
     }
   }
+  return ownedSetCounts;
+}
+
+function getCurrentUpgradeActiveSetBonuses(language = getPageLanguage()) {
+  // Scratch mode has no current five-piece loadout. Do not leak the last
+  // upgrade draft's active bonuses into the shared set picker.
+  const currentHashes = calculatorMode === "upgrade"
+    ? (upgradeBuildState || []).map(piece => piece?.hash).filter(Boolean)
+    : [];
+  return getActiveSetBonuses(currentHashes, language);
+}
+
+function renderActiveSetBonusCards(active) {
+  return `<div class="set-active-list">${active.map(bonus => `
+    <div class="set-active-card">
+      <div class="set-active-head">
+        <strong>${escapeHtml(getSetName(bonus.set))}</strong>
+        <span class="set-active-count">${bonus.pieceCount}/${5}</span>
+        <span class="set-active-tier">${bonus.requiredCount} ${l("件套", "件套", "pc")}</span>
+      </div>
+      <div class="set-active-name">${escapeHtml(bonus.name)}</div>
+      <p class="set-active-desc">${escapeHtml(bonus.desc)}</p>
+    </div>`).join("")}</div>`;
+}
+
+function renderSetEffectsDialog({
+  language = getPageLanguage(),
+  ownedSetCounts = getOwnedSetCounts(),
+  active = getCurrentUpgradeActiveSetBonuses(language),
+} = {}) {
+  const body = document.getElementById("setEffectsDialogBody");
+  if (!body) return;
+  const restoreDetails = preserveDisclosureState(body);
+  const activePieces = active.reduce((max, bonus) => Math.max(max, bonus.pieceCount || 0), 0);
+  const badge = document.getElementById("setEffectsDialogBadge");
+  if (badge) {
+    if (setRequirement && setRequirement.type !== "none") {
+      badge.textContent = formatSetRequirementLabel(setRequirement);
+    } else if (calculatorMode === "upgrade" && active.length > 0) {
+      badge.textContent = l(
+        `当前 ${activePieces}/5 激活`,
+        `目前 ${activePieces}/5 啟動`,
+        `${activePieces}/5 active`,
+      );
+    } else {
+      badge.textContent = l("不要求", "不要求", "None");
+    }
+  }
+  const previewHtml = renderSetRequirementPreview(language, ownedSetCounts);
+  const activeHtml = calculatorMode === "upgrade" && active.length > 0
+    ? renderActiveSetBonusCards(active)
+    : "";
+  if (previewHtml && activeHtml) {
+    body.innerHTML = `
+      <section class="set-effects-dialog-section">
+        <h3 class="set-effects-dialog-subtitle">${l("目标套装效果", "目標套裝獎勵", "Required set bonuses")}</h3>
+        ${previewHtml}
+      </section>
+      <section class="set-effects-dialog-section">
+        <h3 class="set-effects-dialog-subtitle">${l("当前配装已激活", "目前配裝已啟動", "Active on current loadout")}</h3>
+        ${activeHtml}
+      </section>
+    `;
+  } else if (previewHtml) {
+    body.innerHTML = previewHtml;
+  } else if (activeHtml) {
+    body.innerHTML = `
+      <section class="set-effects-dialog-section">
+        <h3 class="set-effects-dialog-subtitle">${l("当前配装已激活", "目前配裝已啟動", "Active on current loadout")}</h3>
+        ${activeHtml}
+      </section>
+    `;
+  } else {
+    body.innerHTML = `<p class="set-effects-dialog-empty">${l(
+      calculatorMode === "upgrade"
+        ? "当前未指定套装要求，现有五件护甲也没有激活套装效果。在“套装要求”中选择套装或穿戴 2/4 件同套装护甲后，可在此查看 2 件套与 4 件套效果。"
+        : "当前未指定套装要求。在“套装要求”中选择指定套装或 2+2 组合后，可在此查看 2 件套与 4 件套效果。",
+      calculatorMode === "upgrade"
+        ? "目前未指定套裝要求，現有五件防具也沒有啟動套裝效果。在「套裝要求」中選擇套裝或穿戴 2/4 件同套裝防具後，可在此檢視 2 件套與 4 件套獎勵。"
+        : "目前未指定套裝要求。在「套裝要求」中選擇指定套裝或 2+2 組合後，可在此檢視 2 件套與 4 件套獎勵。",
+      calculatorMode === "upgrade"
+        ? "No set requirement is selected and no set bonus is active on the current five pieces. Select a set above or equip 2/4 matching pieces to view 2-piece and 4-piece bonuses here."
+        : "No set requirement is selected. Choose a set or a 2+2 split in Set requirement to view 2-piece and 4-piece bonuses here.",
+    )}</p>`;
+  }
+  restoreDetails();
+}
+
+function renderSetEffects() {
+  const el = document.getElementById("upgradeSetEffects");
+  if (!el) return;
+  const language = getPageLanguage();
+  const active = getCurrentUpgradeActiveSetBonuses(language);
+  const ownedSetCounts = getOwnedSetCounts();
   // The whole 56-set catalog is selectable (grouped by activity category),
   // not just sets that appear in the inventory: a scratch plan can target any
   // set, and a requirement whose pieces are missing marks what to farm.
@@ -4610,8 +4693,9 @@ function renderSetEffects() {
   const secondSetOptions = makeSetOptions(secondSetHash, firstSetHash);
   const mode = setRequirement.type === "set" ? `set${setRequirement.count}` : setRequirement.type;
   // 2pc/4pc status is one compact line: the counter carries the number and the
-  // explanatory sentence moves into its tooltip, so the panel no longer stacks
-  // four full-width notes. Bonus cards only appear when one is actually active.
+  // explanatory sentence moves into its tooltip, while full bonus cards live
+  // inside the standalone #setEffectsDialog window so expanding never shifts
+  // the constraint grid.
   const activePieces = active.reduce((max, bonus) => Math.max(max, bonus.pieceCount || 0), 0);
   const activeBadgeTitle = active.length > 0
     ? active.map(bonus => `${bonus.name} ${bonus.pieceCount}/5`).join(" · ")
@@ -4620,6 +4704,10 @@ function renderSetEffects() {
       "目前五件防具沒有啟動任何防具套裝獎勵（2 件或 4 件）。",
       "No Armor Set Bonus (2pc/4pc) is active with the current five pieces.",
     );
+  const hasEffects = Boolean(
+    (setRequirement && setRequirement.type !== "none")
+    || (calculatorMode === "upgrade" && active.length > 0),
+  );
 
   el.innerHTML = `
     <div class="set-requirement-head">
@@ -4643,27 +4731,18 @@ function renderSetEffects() {
     </div>
     <div class="set-status-row">
       ${renderSetRequirementSummary(language, ownedSetCounts)}
-      ${calculatorMode === "upgrade" ? `<span class="set-active-badge ${active.length > 0 ? "is-active" : ""}" title="${escapeHtml(activeBadgeTitle)}">${l(
-        `当前 ${activePieces}/5 激活`,
-        `目前 ${activePieces}/5 啟動`,
-        `${activePieces}/5 active`,
-      )}</span>` : ""}
       <div class="set-requirement-state" id="setRequirementState" aria-live="polite"></div>
-      <details class="set-effects-toggle" data-disclosure-key="set-effects">
-        <summary>${l("查看套装效果", "檢視套裝獎勵", "View set bonuses")}</summary>
-        ${renderSetRequirementPreview(language, ownedSetCounts)}
-      </details>
+      <div class="set-status-actions">
+        ${calculatorMode === "upgrade" ? `<span class="set-active-badge ${active.length > 0 ? "is-active" : ""}" title="${escapeHtml(activeBadgeTitle)}">${l(
+          `当前 ${activePieces}/5 激活`,
+          `目前 ${activePieces}/5 啟動`,
+          `${activePieces}/5 active`,
+        )}</span>` : ""}
+        <button type="button" class="set-effects-trigger${hasEffects ? " has-effects" : ""}" id="openSetEffectsButton" onclick="openSetEffectsDialog()" aria-haspopup="dialog" aria-controls="setEffectsDialog">
+          ${icon("hint", { size: "sm" })}<span>${l("查看套装效果", "檢視套裝獎勵", "View set bonuses")}</span>
+        </button>
+      </div>
     </div>
-    ${calculatorMode === "upgrade" && active.length > 0 ? `<div class="set-active-list">${active.map(bonus => `
-        <div class="set-active-card">
-          <div class="set-active-head">
-            <strong>${escapeHtml(getSetName(bonus.set))}</strong>
-            <span class="set-active-count">${bonus.pieceCount}/${5}</span>
-            <span class="set-active-tier">${bonus.requiredCount} ${l("件套", "件套", "pc")}</span>
-          </div>
-          <div class="set-active-name">${escapeHtml(bonus.name)}</div>
-          <p class="set-active-desc">${escapeHtml(bonus.desc)}</p>
-        </div>`).join("")}</div>` : ""}
   `;
   const setBadge = document.getElementById("setConstraintBadge");
   if (setBadge) {
@@ -4672,8 +4751,11 @@ function renderSetEffects() {
       : l("不要求", "不要求", "None");
   }
   syncUpgradeLocks();
-  restoreDetails();
   updateAdvancedConstraintsSummary();
+  const dialog = document.getElementById("setEffectsDialog");
+  if (dialog && !dialog.hidden) {
+    renderSetEffectsDialog({ language, ownedSetCounts, active });
+  }
 }
 
 function updateSetRequirementMode(value) {
@@ -5111,6 +5193,8 @@ function setCalculatorMode(mode, persist = true) {
   document.getElementById('modeUpgradeButton')?.setAttribute('aria-pressed', String(isUpgrade));
   document.getElementById('upgradeBuildCard').hidden = !isUpgrade;
   document.getElementById('inventoryImportCard').hidden = false;
+  const exoticCell = document.getElementById('exoticConstraintCell');
+  if (exoticCell) exoticCell.hidden = isUpgrade;
   document.getElementById('btnSolve').hidden = isUpgrade;
   document.getElementById('btnUpgradeAnalyze').hidden = !isUpgrade;
   document.getElementById('saveBuildButton').hidden = isUpgrade;
@@ -7735,9 +7819,17 @@ function closeOverlays() {
   overlayController.close();
   setOverlay('savedBuildsDrawer', false);
   setOverlay('saveBuildDialog', false);
+  setOverlay('setEffectsDialog', false);
   const scrim = document.getElementById('overlayScrim');
   if (scrim) scrim.hidden = true;
   document.body.classList.remove('has-overlay');
+}
+
+function openSetEffectsDialog() {
+  closeOverlays();
+  renderSetEffectsDialog();
+  setOverlay('setEffectsDialog', true);
+  document.body.classList.add('has-overlay');
 }
 
 function openSavedBuildsDrawer() {
@@ -8425,6 +8517,7 @@ Object.assign(window, {
   togglePlus3,
   setAllUpgradeLocked,
   openSavedBuildsDrawer,
+  openSetEffectsDialog,
   closeOverlays,
   submitSaveBuild,
   updateImportOptions,
