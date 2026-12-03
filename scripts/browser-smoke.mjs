@@ -222,10 +222,20 @@ async function openAdvancedConstraints(page) {
 
 async function openSetEffects(page) {
   await openAdvancedConstraints(page);
-  const details = page.locator(".set-effects-toggle");
-  if (await details.count() === 0) return;
-  if (await details.first().getAttribute("open") === null) {
-    await page.locator(".set-effects-toggle > summary").first().click();
+  const trigger = page.locator("#openSetEffectsButton");
+  if (await trigger.count() === 0) return;
+  const dialog = page.locator("#setEffectsDialog");
+  if (await dialog.isHidden()) {
+    await trigger.click();
+    await page.locator("#setEffectsDialog:not([hidden])").waitFor();
+  }
+}
+
+async function closeSetEffects(page) {
+  const dialog = page.locator("#setEffectsDialog");
+  if (await dialog.count() > 0 && await dialog.isVisible()) {
+    await page.keyboard.press("Escape");
+    await dialog.waitFor({ state: "hidden" });
   }
 }
 
@@ -1687,17 +1697,19 @@ async function checkBungieAuthFlow(browser) {
     await page.locator('#setReqMode').selectOption('set2');
     await page.locator('#setReqA').selectOption('741162535');
     await openSetEffects(page);
-    await page.locator('.set-preview-notes > summary').click();
+    await page.locator('#setEffectsDialog .set-preview-notes > summary').click();
+    await page.evaluate(() => window.importInventoryFromBungie({ silent: true }));
+    assert.equal(await page.locator('#setEffectsDialog .set-preview-notes').evaluate(el => el.open), true,
+      'passive inventory refresh must preserve expanded set notes');
+    await page.locator('#setEffectsDialog .set-preview-notes > summary').click();
+    await page.evaluate(() => window.importInventoryFromBungie({ silent: true }));
+    assert.equal(await page.locator('#setEffectsDialog .set-preview-notes').evaluate(el => el.open), false,
+      'passive inventory refresh must also preserve explicitly collapsed sections');
+    await closeSetEffects(page);
     await page.locator(".bungie-saved-loadouts > summary").click();
     await page.evaluate(() => window.importInventoryFromBungie({ silent: true }));
     assert.equal(await page.locator('.bungie-saved-loadouts').evaluate(el => el.open), true,
       'passive inventory refresh must preserve expanded saved loadouts');
-    assert.equal(await page.locator('.set-preview-notes').evaluate(el => el.open), true,
-      'passive inventory refresh must preserve expanded set notes');
-    await page.locator('.set-preview-notes > summary').click();
-    await page.evaluate(() => window.importInventoryFromBungie({ silent: true }));
-    assert.equal(await page.locator('.set-preview-notes').evaluate(el => el.open), false,
-      'passive inventory refresh must also preserve explicitly collapsed sections');
     await page.locator('#setReqA').focus();
     const focusedSelect = await page.locator('#setReqA').elementHandle();
     await page.evaluate(() => window.importInventoryFromBungie({ silent: true }));
@@ -3170,22 +3182,64 @@ async function checkInformationArchitecture(browser) {
     assert.match(await page.locator("#advancedConstraintsSummary").innerText(), /未设置|未設定|Not set/);
     assert.equal(await page.locator('#dimImportGuideLink').getAttribute('href'), '../guide/#dim-import');
 
-    // (4) One thin row per constraint once set: the summary names both.
+    // (4) Upgrade mode drops the Exotic constraint cell and shows Class + Set
+    // side-by-side in 2 columns; the collapsed summary names the set only.
     await page.evaluate(() => window.setCalculatorMode("upgrade"));
     assert.equal(await page.locator("#upgradeBuildEditor .upgrade-piece-row").count(), 5);
     assert.equal(await page.locator("#upgradeBuildEditor .upgrade-piece-row[open]").count(), 0,
       "five collapsed summaries by default");
     await openAdvancedConstraints(page);
+    assert.equal(await page.locator("#exoticConstraintCell").isVisible(), false,
+      "upgrade mode must hide the Exotic constraint cell");
+    const upgradeBoxes = await page.evaluate(() => ({
+      classBox: document.getElementById("classConstraintCell").getBoundingClientRect(),
+      setBox: document.getElementById("setConstraintCell").getBoundingClientRect(),
+    }));
+    assert.ok(Math.abs(upgradeBoxes.classBox.y - upgradeBoxes.setBox.y) <= 2,
+      "class and set cells must sit on the same row in upgrade mode");
+    assert.ok(upgradeBoxes.classBox.x < upgradeBoxes.setBox.x,
+      "class cell precedes set cell horizontally");
+    assert.equal(await page.locator("#upgradeSetEffects .set-active-list").count(), 0,
+      "active set cards must live in the standalone dialog, not inline");
     await page.locator("#setReqMode").selectOption("set2");
     const summary = await page.locator("#advancedConstraintsSummary").innerText();
     assert.match(summary, /套装|套裝|Set/, `the collapsed summary must name the set: ${summary}`);
-    await page.locator("#setReqMode").selectOption("none");
 
-    // (5) Set effects stay behind 查看套装效果.
-    assert.equal(await page.locator(".set-effects-toggle").getAttribute("open"), null,
-      "2pc/4pc bonus prose must be collapsed");
+    // (5) Set effects stay behind 查看套装效果 and open in an independent floating
+    // dialog without shifting the constraint grid or cards below.
+    assert.equal(await page.locator("#setEffectsDialog").isVisible(), false,
+      "set effects dialog must be closed by default");
+    const beforeOpen = await page.evaluate(() => ({
+      constraintsHeight: document.getElementById("advancedConstraints").getBoundingClientRect().height,
+      upgradeCardTop: document.getElementById("upgradeBuildCard").getBoundingClientRect().top,
+    }));
+    await openSetEffects(page);
+    assert.equal(await page.locator("#setEffectsDialog").isVisible(), true,
+      "clicking 查看套装效果 must open the independent dialog");
+    const afterOpen = await page.evaluate(() => ({
+      constraintsHeight: document.getElementById("advancedConstraints").getBoundingClientRect().height,
+      upgradeCardTop: document.getElementById("upgradeBuildCard").getBoundingClientRect().top,
+    }));
+    assert.ok(Math.abs(afterOpen.constraintsHeight - beforeOpen.constraintsHeight) <= 1,
+      "opening set effects dialog must not resize #advancedConstraints");
+    assert.ok(Math.abs(afterOpen.upgradeCardTop - beforeOpen.upgradeCardTop) <= 1,
+      "opening set effects dialog must not shift #upgradeBuildCard");
+    await closeSetEffects(page);
+    await page.locator("#setReqMode").selectOption("none");
     const setSummary = await page.locator(".set-requirement-summary").innerText();
     assert.match(setSummary, /未要求套装|未要求套裝|No set requirement/);
+
+    // Scratch mode keeps Exotic constraint visible and uses the same standalone dialog.
+    await page.evaluate(() => window.setCalculatorMode("solve"));
+    assert.equal(await page.locator("#exoticConstraintCell").isVisible(), true,
+      "solve mode must keep the Exotic constraint cell visible");
+    const beforeSolveOpen = await page.locator("#advancedConstraints").boundingBox();
+    await openSetEffects(page);
+    assert.equal(await page.locator("#setEffectsDialog").isVisible(), true);
+    const afterSolveOpen = await page.locator("#advancedConstraints").boundingBox();
+    assert.ok(Math.abs(afterSolveOpen.height - beforeSolveOpen.height) <= 1,
+      "opening set effects dialog in solve mode must not resize #advancedConstraints");
+    await closeSetEffects(page);
 
     // (6) The replacement result hero answers the three questions at a glance.
     await page.evaluate(() => { window.setCalculatorMode("upgrade"); });
